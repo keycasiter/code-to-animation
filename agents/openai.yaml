@@ -1,0 +1,4 @@
+interface:
+  display_name: "代码动画生成"
+  short_description: "从需求、数据或现有源码生成可运行、可逐帧预览和导出的代码动画"
+  default_prompt: "用 $code-to-animation 把这个主题或现有项目做成代码动画，按目标画幅交付可运行源码和成片。"
