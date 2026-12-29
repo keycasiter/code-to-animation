@@ -55,8 +55,9 @@ python3 -B eval/run.py full --base "$BASE" --evidence "$work/pair" --out "$work/
 | 命令 | 作用 |
 |---|---|
 | auto | 检查生产文件清单、正文行归属、测试 ID 与可执行断言。可加 --target 指向待测技能，--base 用同一套机器测试重跑旧版。review 保持 NOT_RUN。 |
-| prepare | 生成 briefs.json、base.json、candidate.json 空表。每版 25 题 × 3 次。只向执行者发单题和必要素材，边界和保留集另拟等价输入。 |
+| prepare | 生成 briefs.json、base.json、candidate.json 空表。每版 26 题 × 3 次。只向执行者发单题和必要素材，边界和保留集另拟等价输入。 |
 | hash | 用 `python3 -B eval/run.py hash --evidence 文件` 取得文件 SHA-256。 |
+| scoped | 使用 prepare 的同一份表，运行 `python3 -B eval/run.py scoped --case perception --base "$BASE" --evidence "$work/pair" --out "$work/scoped.json"`。机器项仍全量执行，作品验证指定题的全部三对试次。scoped_ok 只用于专项，release 恒为 false。 |
 | full | 重新运行两版机器测试并检查配对证据。只有 release 为 true 可作为完整通过。退出 0 为所选模式成功，1 为未达标，2 为配置或运行阻断。 |
 
 ### 输入与证据
@@ -90,6 +91,24 @@ python3 -B eval/review_server.py packets/review-1 vote1.json
 ```
 
 打开程序打印的临时回环地址。每组按原速分别播放两段。循环题可点“连播五轮”，重看某个时刻可用“从头播放”恢复进度条。核实媒体正常、填写代号、偏好、时点和依据，提交到本机后确认文件存在，再用 Ctrl+C 结束服务。单份回执只写一次。播放次数只是操作提示。独立评审必须自己看片，程序不会凭播放次数评分。
+
+### 无题面首读
+
+perception 先做一次无提示观察。组织者先按上文打包，再运行以下命令。每位评审只收到对应 reader 目录的独立副本。首次观看前不发题面、配对页、实现、评分表或 private.json。若使用 AI，注明观察方式、图像顺序和能否实播，不推断真人体验。
+
+```bash
+PAIR="$work/pair"
+python3 -B eval/first_read.py prepare packets fresh
+# 收回 observations.json 放回原目录，核对匿名编号和观察者后分别锁定
+python3 -B eval/first_read.py lock fresh/reader-1 "$PAIR/read1.json"
+python3 -B eval/first_read.py lock fresh/reader-2 "$PAIR/read2.json"
+```
+
+评审填 judge 和每条片的三项记录 `[首先注意的变化,看到的结果,时点或帧号]`。确实没认出时如实记录。两份均锁定后再发对应 review 目录，锁定偏好后再检查匿名源码和评分依据。不同接收端的迁移分需要独立观察记录。若同一评审已知道目标，重看不算首次辨识。
+
+- 在每个含 shot.first 的试次里，每位评审的 first_read 填回执文件引用（path 和 sha256），clip 填该版对应的匿名 MP4 文件名，产物包根目录放唯一 final.mp4。程序比对身份、原票摘要和片源字节。观察顺序、首次看到的含义与媒体是否真实观看仍需独立复核。
+- 先冻结可接受的等义表达、观察尺寸和必须保留的表现。主变化经提示才读出、结果缺关键关系、中段跟丢、误损指定表现或实际仅试单一方案，分别在对应项按部分成立评 2 分。未执行观察或无法确定是否比较过时留空。工具检测到同步或低对比度不能直接扣分。
+- 对照成本按短段核算。用有意同步的多主体任务检查误删，用 patch 的纯局部修改检查是否平白要求额外制作。固定帧回放用动态段查倒拨，静止取样无法验证时换段。评测素材和分数不写进生产参考。
 
 ## 演进与回归
 

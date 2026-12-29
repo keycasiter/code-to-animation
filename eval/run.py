@@ -11,6 +11,7 @@ import platform
 import statistics
 import subprocess
 import sys
+import zipfile
 
 sys.dont_write_bytecode = True
 from probes import check, HERE, ENTRY, UI  # noqa: E402
@@ -34,6 +35,7 @@ FILES = {
 }
 TRIALS = ("normal", "boundary", "holdout")
 CREATIVE = {
+    "perception",
     "layout",
     "edit",
     "grid",
@@ -55,10 +57,12 @@ SUITE = [
     "motion_checks.py",
     "sequence_checks.py",
     "blind.py",
+    "first_read.py",
     "ballot.html",
     "review_server.py",
     "response_checks.mjs",
     "toolkit_checks.py",
+    "perception_checks.py",
     "studio_smoke.py",
     "fixtures.py",
     "cases.tsv",
@@ -146,7 +150,15 @@ def template(source, suite, groups):
                 input="",
                 artifact="",
                 reviews=[
-                    dict(judge="", scores={k: [None, "", ""] for k in keys})
+                    dict(
+                        judge="",
+                        scores={k: [None, "", ""] for k in keys},
+                        **(
+                            {"first_read": "", "clip": ""}
+                            if "shot.first" in keys
+                            else {}
+                        ),
+                    )
                     for _ in range(2)
                 ],
             )
@@ -175,6 +187,29 @@ def nonempty(x):
     return isinstance(x, str) and bool(x.strip())
 
 
+def check_first_read(folder, artifact, reviewer):
+    ref = reviewer["first_read"]
+    verify_file(folder, ref)
+    receipt = read(folder / ref["path"])
+    require(receipt["judge"] == reviewer["judge"].strip(), "first read judge mismatch")
+    entry = receipt["reads"][reviewer["clip"]]
+    obs = entry["observation"]
+    require(
+        isinstance(obs, list) and len(obs) == 3 and all(map(nonempty, obs)),
+        "incomplete first read",
+    )
+    try:
+        with zipfile.ZipFile(folder / artifact["path"]) as bundle:
+            require(bundle.namelist().count("final.mp4") == 1, "one final.mp4 required")
+            with bundle.open("final.mp4") as media:
+                h = hashlib.sha256()
+                for block in iter(lambda: media.read(1024 * 1024), b""):
+                    h.update(block)
+        require(h.hexdigest() == entry["sha256"], "first read media mismatch")
+    except zipfile.BadZipFile as error:
+        raise ValueError("invalid first read artifact") from error
+
+
 def grade(folder, obj, blank):
     for key in ["suite", "source"]:
         require(obj[key] == blank[key], f"wrong {key} fingerprint")
@@ -200,6 +235,8 @@ def grade(folder, obj, blank):
         keys = set(expected["reviews"][0]["scores"])
         for j in judges:
             require(set(j["scores"]) == keys, run + " atom coverage differs")
+            if "shot.first" in keys:
+                check_first_read(folder, r["artifact"], j)
         for k in sorted(keys):
             pair = []
             for j in judges:
@@ -360,12 +397,17 @@ def evaluate(root, cases, atoms):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["auto", "full", "prepare", "hash"])
+    p.add_argument("mode", choices=["auto", "full", "scoped", "prepare", "hash"])
     p.add_argument("--target", type=Path, default=HERE.parent)
+    p.add_argument("--case", help="one complete case, scoped mode only")
     p.add_argument("--base", type=Path, help="trusted reference checkout")
     p.add_argument("--evidence", type=Path)
     p.add_argument("--out", type=Path)
     args = p.parse_args()
+    require(
+        (args.mode == "scoped") == (args.case is not None),
+        "use --case only and always with scoped",
+    )
     if args.mode == "hash":
         require(args.evidence and args.evidence.is_file(), "use --evidence FILE")
         print(digest(args.evidence))
@@ -408,9 +450,13 @@ def main():
         ]
         report["missing_tests"] = sorted(set(old) - set(report["auto"]))
         report["auto_ok"] &= not report["missing_tests"]
-    if args.mode == "full":
+    if args.mode in ("full", "scoped"):
+        if args.mode == "scoped":
+            require(args.case in groups, "unknown case")
+            groups = {args.case: groups[args.case]}
+            report.update(scope=args.case, scoped_ok=False)
         try:
-            require(args.base and args.evidence, "full needs --base DIR --evidence DIR")
+            require(args.base and args.evidence, "need --base DIR --evidence DIR")
             d = args.evidence.resolve()
             current = template(report["source"], report["suite"], groups)
             require(
@@ -418,15 +464,27 @@ def main():
                 "same production files on both sides",
             )
             prior = template(report["base_source"], report["suite"], groups)
+
+            def submission(name):
+                doc = read(d / (name + ".json"))
+                if args.mode == "scoped":
+                    doc["runs"] = {
+                        k: v
+                        for k, v in doc["runs"].items()
+                        if k.startswith(args.case + ".")
+                    }
+                return doc
+
             report["review"] = compare(
                 d,
-                read(d / "candidate.json"),
-                read(d / "base.json"),
+                submission("candidate"),
+                submission("base"),
                 current,
                 prior,
                 groups,
             )
-            report["release"] = report["auto_ok"] and report["review"]["ok"]
+            field = "release" if args.mode == "full" else "scoped_ok"
+            report[field] = report["auto_ok"] and report["review"]["ok"]
         except (ValueError, KeyError, TypeError, OSError) as e:
             report["review"] = {"ok": False, "blocked": str(e)}
     if args.out:
@@ -448,7 +506,8 @@ def main():
         if isinstance(report["review"], dict)
         else report["review"],
     )
-    return 0 if report["release" if args.mode == "full" else "auto_ok"] else 1
+    status = {"scoped": "scoped_ok", "full": "release"}.get(args.mode, "auto_ok")
+    return 0 if report[status] else 1
 
 
 if __name__ == "__main__":

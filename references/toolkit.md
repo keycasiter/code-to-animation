@@ -65,3 +65,15 @@ movie("probe.mp4", (640, 360), 24, 48, draw)
 - `python3 scripts/motion_review.py loop.mp4 --loop --color` 对比末帧回到首帧的变化量与片头、片尾各最多三个邻帧差的中位数。ratio 接近零时查重复端点，偏大时查缺步或切点。中位数为零返回空，结合 delta 判断。先确认帧率和帧间隔，再按原速连播。缩略图像素差不能判断运动方向或创作意图。
 - `python3 scripts/trace_review.py --video clip.mp4 --events 24 48 60 --window-ms 125` 从实际解码帧给出多个接触点。窗口以各帧显示时间为中心，半宽要覆盖允许的误差且相邻窗口不能相交。按素材底噪设 --level，以 --gap-ms 指定区分两次起音的最短安静间隔，默认 30 毫秒。仅用于时间戳连续的独立效果轨。
 - 窗口内恰有一个起音才报偏差。零个或多个时检查 candidates_s 和窗口外的 unmatched_s，先听分轨，查漏响、重复和漂移。无结果不能记为对齐。总混音或重叠声效须回工程分轨判断。单个 --frame 仍按全片第一次有效起音测量。
+
+## 代表段对照与复现
+
+有表现风险或要验证可定位回放时，沿用项目的渲染器。Python 项目可从 [visual_checks.py](../assets/visual_checks.py) 取用以下函数，依赖 Pillow 9.2+，视频取帧还需 FFmpeg。由工程提供真实状态和图层，不根据合成片猜测遮挡或作者意图。
+
+| 触发条件 | 最小调用 | 如何判断 |
+| --- | --- | --- |
+| 需要隔离一个竞争因素 | `pair = variant_compare(draw, options, **change)`。draw 接收帧号、分数秒与关键字参数，纯函数返回同尺寸 RGB。change 只改 options 中一个已有值。 | 将 pair 交给上方 movie，宽度加倍，左原右改。锁定相同初态与素材。单个开关也可能带动多项变化，复查主动作。拼接只供对照，另看原尺寸独立片。 |
+| 两个图层可能同时抢眼 | `motion_competition(samples)`，逐帧给出 (帧号, 主层RGB, 辅层RGB)，同一镜头、同尺寸、相同静底。 | changes 列出相邻帧 RGB 平均绝对差，common 是两层各自最大非零变化重合的帧。匀速、同步节奏也可能重合，局部细节可能漏报。用原速对照选版。 |
+| 担心缩小或遮挡后丢失主体 | `visibility_review(rgb, full, seen, width=w)`。取成片帧，传入同坐标的完整和遮挡后主体 L 遮罩，128 起算前景。 | visible 是原尺寸可见比例，省略 seen 则未知。footprint 是目标宽度下的可见像素数。gray_gap 比较内外一像素环的平均灰度，缺环返回空。等亮换色和纹理需目视判断。 |
+| 对象变化或落点待核实 | `shot_proof(path, frames)` 返回帧号到 RGB 图的映射。用不超过 32 个严格递增的零基解码帧号覆盖前、转折、后与邻帧。 | 比较实片与预期关系，缺帧报错。变帧率按显示时间选点。片段证据不能替代完整播放。 |
+| 倒拨与重试 | `seek_probe(render, k, later)`，render 按帧返回 RGB、RGBA、L 图或稳定序列化的状态字节。 | trace 留存帧号与摘要。drift 查共享状态，unchanged 另选动态段，repeatable 仅证明抽测点精确复现。实时交互另测中断与恢复。 |
