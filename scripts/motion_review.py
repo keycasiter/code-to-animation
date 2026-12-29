@@ -72,7 +72,7 @@ def patterns(shots, frames):
     return flags
 
 
-def inspect(path, still, threshold, color=False):
+def inspect(path, still, threshold, color=False, loop=False):
     if not path.is_file():
         raise ValueError("a local video file is required")
     cmd = [
@@ -103,6 +103,8 @@ def inspect(path, still, threshold, color=False):
 
     n = start = 0
     prev = anchor = None
+    first = None
+    edge = []
     peaks = []
     holds = []
     with (
@@ -112,11 +114,17 @@ def inspect(path, still, threshold, color=False):
         while frame := proc.stdout.read(block):
             if len(frame) != block:
                 raise ValueError("incomplete decoded frame")
+            if first is None:
+                first = frame
             if prev is not None:
                 diffs = differences(frame, prev)
-                delta = sum(diffs) / len(frame)
+                delta = sum(diffs) / len(diffs)
                 # A small moving subject may cover only a fraction of the thumbnail.
                 local = sum(sorted(diffs)[-24:]) / 24
+                if loop:
+                    if len(edge) == 6:
+                        edge.pop(3)
+                    edge.append(delta)
                 drift = sum(differences(frame, anchor)) / len(diffs)
                 if (
                     delta > threshold
@@ -141,7 +149,7 @@ def inspect(path, still, threshold, color=False):
             )
     if n - start >= still:
         holds.append([start, n])
-    return dict(
+    report = dict(
         status="review_only",
         frames=n,
         channels="rgb-max" if color else "gray",
@@ -153,6 +161,22 @@ def inspect(path, still, threshold, color=False):
             for v, idx, local in sorted(peaks, reverse=True)
         ],
     )
+
+    if loop:
+        if n < 3:
+            raise ValueError("loop review needs at least three frames")
+        delta = differences(first, prev)
+        seam = sum(delta) / len(delta)
+        from statistics import median
+
+        ref = median(edge)
+        report["loop"] = dict(
+            pair=[n - 1, 0],
+            delta=round(seam, 4),
+            neighbors=[round(x, 4) for x in edge],
+            ratio=None if ref == 0 else round(seam / ref, 4),
+        )
+    return report
 
 
 def main():
@@ -175,11 +199,16 @@ def main():
     cli.add_argument(
         "--color", action="store_true", help="use max RGB difference per pixel"
     )
+    cli.add_argument(
+        "--loop",
+        action="store_true",
+        help="compare last-to-first change with adjacent steps",
+    )
     args = cli.parse_args()
     if args.still < 2 or not 0 <= args.threshold < 255:
         cli.error("expected --still >= 2 and 0 <= --threshold < 255")
     try:
-        report = inspect(args.video, args.still, args.threshold, args.color)
+        report = inspect(args.video, args.still, args.threshold, args.color, args.loop)
         report["patterns"] = (
             patterns(json.loads(args.cues.read_text(encoding="utf8")), report["frames"])
             if args.cues

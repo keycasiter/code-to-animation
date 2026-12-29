@@ -13,8 +13,8 @@
   "references/production-techniques.md": "fde23a0c0fb1bca925aa7cf674cf19d217906c37ac5ff6346e77d78dc2e6b258",
   "references/shot-design.md": "d88dca30a4314ae640c5a5fd7ff7bebb9bf9f4b4104b7f587722c579b67c18e6",
   "references/spatial-motion.md": "1317cb49688cbe51ef48ab0e690ef6d8894c3dcd9ea9465ef82dedc05b259f9f",
-  "references/toolkit.md": "01ccd6243616e27098f2a6e7752822c04e9aa0a5c18fb2573d750bcec7b0dc5f",
-  "scripts/motion_review.py": "f5c5c241222e5ec1b0eee70872bba9fc7335dfb62553e9d43f0447cc65905981",
-  "scripts/trace_review.py": "5b4091b5bfc52fad013af0c5d960426a64cfac94fa2e0dcc0b4080c3ee87ddea",
+  "references/toolkit.md": "b8b9c1adce7681a875ef58db8e86112862ef5befeea698695f6aa560b211b70d",
+  "scripts/motion_review.py": "5ae179793f1e74633dfe8352cbbf1040767d77e751ea37d98bb6df8fa398f009",
+  "scripts/trace_review.py": "8b76ddb8377124176c7c65b4bc40790f4dd38a9315a35405f8e7c4ceaa98ddef",
   "scripts/verify_video.py": "a414586e6bb48688a2bc38d901db96bdc5570818f0528e79ca65c9ab5d74d961"
 }

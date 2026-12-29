@@ -53,6 +53,9 @@ SUITE = [
     "probes.py",
     "clock.mjs",
     "motion_checks.py",
+    "sequence_checks.py",
+    "blind.py",
+    "ballot.html",
     "response_checks.mjs",
     "toolkit_checks.py",
     "studio_smoke.py",
@@ -219,6 +222,11 @@ def grade(folder, obj, blank):
 def compare(folder, candidate, previous, current, prior, groups):
     now, issues, gaps = grade(folder, candidate, current)
     old, _, base_gaps = grade(folder, previous, prior)
+    all_runs = list(candidate["runs"].values()) + list(previous["runs"].values())
+    artifacts = {r["artifact"]["sha256"] for r in all_runs}
+    inputs = {r["input"]["sha256"] for r in all_runs}
+    require(len(artifacts) == len(all_runs), "execution bundle used more than once")
+    require(not (inputs & artifacts), "input bundle used as output")
     losses, gains, votes = [], [], Counter()
     by_case = defaultdict(Counter)
     for run, r in candidate["runs"].items():
@@ -226,6 +234,11 @@ def compare(folder, candidate, previous, current, prior, groups):
         for key in ("model", "environment", "prompt", "seed"):
             require(r[key] == b[key], run + " unpaired " + key)
         require(r["input"]["sha256"] == b["input"]["sha256"], run + " different inputs")
+        require(
+            {j["judge"].strip() for j in r["reviews"]}
+            == {j["judge"].strip() for j in b["reviews"]},
+            run + " unpaired reviewers",
+        )
         if run.split(".")[0] in CREATIVE:
             for judge in r["reviews"]:
                 vote, point, note = judge["preference"]

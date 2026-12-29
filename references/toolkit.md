@@ -59,3 +59,9 @@ movie("probe.mp4", (640, 360), 24, 48, draw)
 - 从最终布局记录对象矩形，运行 python3 scripts/trace_review.py --trace boxes.json。输入如 {"safe":[0,0,640,360],"rows":[{"frame":0,"id":"a","box":[20,10,50,32]}]}。safe 与 box 都是同一视口的左、上、右、下。只记录需要相互避让的对象，逐帧保持 ID，切镜换 ID。
 - [trace_review.py](../scripts/trace_review.py) 输出越界、两两交集面积及中心轨迹的一至三阶差分峰，单位为像素每帧、像素每帧平方和像素每帧立方。缺帧断开轨迹。同帧率同画幅比较峰前后，区分冲击和意外折返。矩形交集不代表实际遮挡，须从成片验证。
 - 对单个孤立瞬态运行 python3 scripts/trace_review.py --video probe-with-sound.mp4 --frame 12 --level 0.12。帧号取自解码画面。以首音轨首帧时间戳加连续单声道采样偏移，减去目标视频帧显示时间。正值表示迟到，未过阈值返回空。仅用于连续时间戳短段，混音、反相立体声或多次事件先分轨裁段再核对。
+
+## 循环和连续反馈
+
+- `python3 scripts/motion_review.py loop.mp4 --loop --color` 对比末帧回到首帧的变化量与片头、片尾各最多三个邻帧差的中位数。ratio 接近零时查重复端点，偏大时查缺步或切点。中位数为零返回空，结合 delta 判断。先确认帧率和帧间隔，再按原速连播。缩略图像素差不能判断运动方向或创作意图。
+- `python3 scripts/trace_review.py --video clip.mp4 --events 24 48 60 --window-ms 125` 从实际解码帧给出多个接触点。窗口以各帧显示时间为中心，半宽要覆盖允许的误差且相邻窗口不能相交。按素材底噪设 --level，以 --gap-ms 指定区分两次起音的最短安静间隔，默认 30 毫秒。仅用于时间戳连续的独立效果轨。
+- 窗口内恰有一个起音才报偏差。零个或多个时检查 candidates_s 和窗口外的 unmatched_s，先听分轨，查漏响、重复和漂移。无结果不能记为对齐。总混音或重叠声效须回工程分轨判断。单个 --frame 仍按全片第一次有效起音测量。

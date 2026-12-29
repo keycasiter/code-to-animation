@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>动画对照审片</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1140px;padding:3vw;background:#12181b;color:#f0f5f2;font:16px/1.6 system-ui}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+small,footer{color:#a5b9bb}h1{font-size:1.4rem}h2{font-size:1.15rem;font-weight:500}
+section{border-top:1px solid #445154;margin-top:2rem;padding:1rem 0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+video{width:100%;max-height:52vh;display:block;background:#090d10}strong{color:#a3e6c9}
+input,textarea,button{font:inherit;border:1px solid #546872;border-radius:5px;padding:.4rem .7rem;color:inherit;background:#1d272c;max-width:100%}
+textarea{width:100%;resize:vertical}fieldset{border:none;padding:.7rem 0;margin:0;display:flex;gap:1.5rem}
+button{background:#a3e6c9;color:#0e221f;cursor:pointer;font-weight:600}label{display:block;margin:.4rem 0}
+input[type=radio]{accent-color:#a3e6c9}footer{margin:1rem 0}#status{color:#f8bd76}
+@media(max-width:680px){.pair{grid-template-columns:1fr}}
+</style>
+<header><h1>动画对照审片</h1><label>评审代号 <input id="judge" autocomplete="off" required></label></header>
+<small>先按原速完整观看两段，再回看关键时点。按任务要求比较动作、焦点、可读性和声音。只记录自己观察到的差异。</small>
+<main></main>
+<div class="row"><button id="save" type="button">导出评审记录</button><span id="status" role="status"></span></div>
+<footer>记录仅保留在此页。请在关闭或刷新前导出。素材缺失或无法播放时请停止评分。</footer>
+<script>
+const data=__PACKET__;
+const sections=data.items.map(({id,brief},i)=>{
+  const el=document.createElement('section');
+  el.innerHTML='<strong></strong><h2></h2><div class="pair"></div><fieldset aria-label="偏好"></fieldset><label>时点或帧号 <input placeholder="填写两段的对照位置"></label><label>可观察的依据<textarea rows="2" placeholder="哪处变化影响了任务目标？"></textarea></label>';
+  el.querySelector('strong').textContent=(i+1)+' / '+data.items.length;
+  el.querySelector('h2').textContent=brief;
+  for(const side of ['A','B','tie']){
+    if(side!=='tie'){
+      const pane=document.createElement('div');
+      pane.textContent=side;
+      const video=document.createElement('video');
+      video.src=id+'-'+side+'.mp4'; video.controls=true; video.preload='metadata';
+      video.onplay=()=>document.querySelectorAll('video').forEach(v=>{if(v!==video)v.pause()});
+      pane.append(video);el.querySelector('.pair').append(pane);
+    }
+    const label=document.createElement('label');
+    const radio=document.createElement('input');
+    radio.type='radio';radio.name=id;radio.value=side;
+    label.append(radio,side==='tie'?' 持平':' '+side+' 更符合');
+    el.querySelector('fieldset').append(label);
+  }
+  document.querySelector('main').append(el);
+  return el;
+});
+document.querySelector('#save').onclick=()=>{
+  const judge=document.querySelector('#judge').value.trim(),answers={},status=document.querySelector('#status');
+  if(!judge){status.textContent='请填评审代号';return}
+  for(const [i,el] of sections.entries()){
+    const row=[el.querySelector(':checked')?.value,el.querySelector('label>input:not([type=radio])').value.trim(),el.querySelector('textarea').value.trim()];
+    if(!row.every(Boolean)){status.textContent='第 '+(i+1)+' 组记录不完整';return}
+    answers[data.items[i].id]=row;
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({packet:data.packet,judge,answers})],{type:'application/json'}));
+  a.download='ballot-'+data.packet+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  status.textContent='请保留下载的 JSON 文件';
+};
+</script>
+</html>

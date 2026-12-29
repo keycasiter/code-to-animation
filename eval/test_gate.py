@@ -29,6 +29,10 @@ class Gate(unittest.TestCase):
                     preference=["tie", "f0", "observed"],
                 )
         self.b = copy.deepcopy(self.a)
+        for name, r in self.b["runs"].items():
+            p = self.folder / (name + "base")
+            p.write_text(name + "base")
+            r["artifact"] = {"path": p.name, "sha256": run.digest(p)}
         self.r = self.a["runs"]["web.normal"]
         self.j = self.r["reviews"][0]
 
@@ -43,6 +47,30 @@ class Gate(unittest.TestCase):
 
     def test_complete(self):
         self.assertTrue(self.compare()["ok"])
+
+    def test_reviewer_pair(self):
+        self.j["judge"] = "third"
+        self.blocked()
+
+    def test_judge_order(self):
+        self.r["reviews"].reverse()
+        self.assertTrue(self.compare()["ok"])
+
+    def test_output_is_input(self):
+        self.r["artifact"] = self.r["input"]
+        self.blocked()
+
+    def test_reused_output(self):
+        self.r["artifact"] = self.a["runs"]["web.boundary"]["artifact"]
+        self.blocked()
+
+    def test_cross_trial_bundle(self):
+        self.r["artifact"] = self.b["runs"]["web.boundary"]["artifact"]
+        self.blocked()
+
+    def test_same_bundle(self):
+        self.r["artifact"] = self.b["runs"]["web.normal"]["artifact"]
+        self.blocked()
 
     def test_missing_trial(self):
         del self.a["runs"]["web.holdout"]

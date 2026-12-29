@@ -62,9 +62,24 @@ python3 -B eval/run.py full --base "$BASE" --evidence "$work/pair" --out "$work/
 ### 输入与证据
 
 - fixtures.py 提供 web、both 的 panel.html，mix 的两片与非音乐瞬态，audit 的同规格视频和源码。混合素材的六个竖条从左到右编码零基帧号，最低位在左。审片题先匿名评片再提供源文件。voice 需同一授权录音及标时和变体，alpha 需匹配的透明工程与接收端，adapter 需相应宿主。评测负责人先备齐并冻结，缺失时保持未验证。
-- 每个试次填 model、environment、prompt、seed 字符串，未暴露种子时如实记录策略。input 和 artifact 均填 `{"path":"evidence/样本.zip","sha256":"实际64位摘要"}`，路径相对 pair。输入包包含真实任务、资源和环境清单。两版同试次共用输入，三种试次使用不同包。
+- 每个试次填 model、environment、prompt、seed 字符串，未暴露种子时如实记录策略。input 和 artifact 均填 `{"path":"evidence/样本.zip","sha256":"实际64位摘要"}`，路径相对 pair。输入包包含真实任务、资源和环境清单。两版同试次共用输入，三种试次使用不同包。每个产物包保留该次运行的独立日志及版本信息。同一试次两版由相同的两位评审评分，顺序可以不同。产物包不得复用，成片本身可以相同。
 - 每个 reviews 元素填不同的 judge 标识。scores 每项格式如 `[3,"final.mp4 f59–61","第60帧从18件切至7件，相邻帧各只有一个值"]`。创作题解盲后在候选表写 preference，如 `["tie","f59–61","两版均能追踪青站"]`，允许 win、tie、loss。其余评分仍独立。
 - 程序能检查摘要、配对和字段完整性。作品真实性、独立身份、定位内容、保留集隔离和票据解盲由评测负责人复核。只在本地保存授权证据。测试替身不可用作评分。
+
+### 可选的本地 MP4 配对审片
+
+只用于作品偏好。先检查片头、字幕、水印和元数据是否会暴露版本。工具原样复制 MP4，隐藏文件名和左右映射，不清理片内线索。准备中性的任务简述，清单相对路径以清单所在目录为准。
+
+```json
+[{"run":"loop.normal","brief":"比较接缝前后的运动连续性","base":"old.mp4","candidate":"new.mp4"}]
+```
+
+```bash
+python3 -B eval/blind.py pack manifest.json packets
+python3 -B eval/blind.py collect packets vote1.json vote2.json preferences.json
+```
+
+每人只拿各自的 review-1 或 review-2 完整目录，用浏览器打开 index.html，原速独立审片后导出。两套左右互换，题序随机。private.json 只留给组织者。回收后核对原始交付物、两位评审的身份与回执，按试次和代号将解盲结果填进 candidate.json 对应的 preference。程序校验留存页面、媒体和回执字段，不能证明实际播放或人员独立性。逐项评分仍走原协议，练习卷不得并入正式结果。
 
 ## 演进与回归
 

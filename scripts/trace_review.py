@@ -72,12 +72,21 @@ def trace(rows, safe):
     return dict(outside=outside, overlaps=overlaps, peaks=peaks)
 
 
-def transient(path, frame, level):
-    """First decoded threshold crossing relative to actual video PTS."""
-    if not path.is_file() or frame < 0 or not 0 < level < 1:
-        raise ValueError("need a video, nonnegative frame and threshold in (0,1)")
+def timings(path, frames, level, window_ms=None, gap_ms=30):
+    """Pair isolated onsets to disjoint windows in decoded presentation time."""
+    if (
+        not path.is_file()
+        or not 0 < level < 1
+        or not frames
+        or any(type(f) is not int or f < 0 for f in frames)
+        or frames != sorted(set(frames))
+        or not 0 < gap_ms <= 1000
+    ):
+        raise ValueError("expected ordered unique video frames and valid thresholds")
+    if window_ms is None and len(frames) != 1:
+        raise ValueError("multiple events need explicit time windows")
 
-    def first(stream, field, count):
+    def stamps(stream):
         data = subprocess.check_output(
             [
                 "ffprobe",
@@ -86,16 +95,29 @@ def transient(path, frame, level):
                 "-select_streams",
                 stream,
                 "-show_entries",
-                "frame=" + field,
+                "frame=best_effort_timestamp_time",
                 "-of",
                 "json",
                 str(path.resolve()),
             ]
         )
-        return float(json.loads(data)["frames"][count][field])
+        return [
+            float(f["best_effort_timestamp_time"]) for f in json.loads(data)["frames"]
+        ]
 
-    video = first("V:0", "best_effort_timestamp_time", frame)
-    audio = first("a:0", "best_effort_timestamp_time", 0)
+    pts = stamps("V:0")
+    if frames[-1] >= len(pts):
+        raise ValueError("event outside decoded video")
+    targets = [pts[i] for i in frames]
+    if window_ms is not None and (
+        not isfinite(window_ms)
+        or window_ms <= 0
+        or any((b - a) * 1000 <= 2 * window_ms for a, b in zip(targets, targets[1:]))
+    ):
+        raise ValueError("use positive non-overlapping time windows")
+    audio = stamps("a:0")
+    if not audio:
+        raise ValueError("no decoded audio frames")
     cmd = [
         "ffmpeg",
         "-nostdin",
@@ -114,48 +136,92 @@ def transient(path, frame, level):
         "s16le",
         "-",
     ]
-    onset = None
+    found = []
     offset = 0
+    last = None
     with subprocess.Popen(cmd, stdout=subprocess.PIPE) as p:
         while block := p.stdout.read(8192):
-            if onset is None:
-                values = array("h", block)
-                if sys.byteorder != "little":
-                    values.byteswap()
-                onset = next(
-                    (
-                        audio + (offset + i) / 48000
-                        for i, x in enumerate(values)
-                        if abs(x) >= level * 32768
-                    ),
-                    None,
-                )
-            offset += len(block) // 2
+            values = array("h", block)
+            if sys.byteorder != "little":
+                values.byteswap()
+            for i, x in enumerate(values, offset):
+                if abs(x) >= level * 32768:
+                    if last is None or i - last - 1 >= gap_ms * 48:
+                        found.append(audio[0] + i / 48000)
+                    last = i
+            offset += len(values)
         if p.wait():
             raise ValueError("audio decode failed")
-    return dict(
-        frame=frame,
-        video_s=video,
-        onset_s=onset,
-        offset_ms=None if onset is None else round((onset - video) * 1000, 3),
-    )
+
+    extra = []
+    rows = []
+    cursor = 0
+    window = window_ms / 1000 if window_ms else float("inf")
+    for f, t in zip(frames, targets):
+        while cursor < len(found) and found[cursor] < t - window:
+            extra.append(found[cursor])
+            cursor += 1
+        start = cursor
+        while cursor < len(found) and found[cursor] <= t + window:
+            cursor += 1
+        hits = found[start:cursor]
+        onset = hits[0] if len(hits) == 1 or (window_ms is None and hits) else None
+        rows.append(
+            dict(
+                frame=f,
+                video_s=t,
+                onset_s=onset,
+                offset_ms=None if onset is None else round((onset - t) * 1000, 3),
+                candidates_s=hits,
+            )
+        )
+    return dict(events=rows, unmatched_s=extra + found[cursor:])
+
+
+def transient(path, frame, level):
+    """Legacy first crossing for one isolated transient."""
+    result = timings(path, [frame], level)["events"][0]
+    result.pop("candidates_s")
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace", type=Path)
     parser.add_argument("--video", type=Path)
-    parser.add_argument("--frame", type=int)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--frame", type=int)
+    group.add_argument(
+        "--events", type=int, nargs="+", help="zero-based visual contact frames"
+    )
+    parser.add_argument(
+        "--window-ms", type=float, help="event half-width in milliseconds"
+    )
+    parser.add_argument(
+        "--gap-ms", type=float, default=30, help="quiet gap between bursts"
+    )
     parser.add_argument("--level", type=float, default=0.12)
     args = parser.parse_args()
-    if (args.video is None) != (args.frame is None) or not (args.trace or args.video):
+    if args.events and args.window_ms is None:
+        parser.error("--events requires --window-ms")
+    if not args.events and (args.window_ms is not None or args.gap_ms != 30):
+        parser.error("window and gap require --events")
+    if (args.video is None) != (args.frame is None and args.events is None) or not (
+        args.trace or args.video
+    ):
         parser.error("supply --trace or --video with --frame")
     result = dict(status="review_only")
     try:
         if args.trace:
             obj = json.loads(args.trace.read_text(encoding="utf8"))
             result["trace"] = trace(obj["rows"], obj["safe"])
-        if args.video:
+        if args.events:
+            result.update(
+                timings(
+                    args.video, args.events, args.level, args.window_ms, args.gap_ms
+                )
+            )
+        elif args.video:
             result["transient"] = transient(args.video, args.frame, args.level)
         print(json.dumps(result, allow_nan=False))
     except (
