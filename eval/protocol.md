@@ -79,7 +79,17 @@ python3 -B eval/blind.py pack manifest.json packets
 python3 -B eval/blind.py collect packets vote1.json vote2.json preferences.json
 ```
 
-每人只拿各自的 review-1 或 review-2 完整目录，用浏览器打开 index.html，原速独立审片后导出。两套左右互换，题序随机。private.json 只留给组织者。回收后核对原始交付物、两位评审的身份与回执，按试次和代号将解盲结果填进 candidate.json 对应的 preference。程序校验留存页面、媒体和回执字段，不能证明实际播放或人员独立性。逐项评分仍走原协议，练习卷不得并入正式结果。
+每人只拿各自的 review-1 或 review-2 完整目录，原速独立审片。离线打开 index.html 可下载 JSON。使用本机审片服务时，提交后由服务直接写入指定的新文件。两套左右互换，题序随机。private.json 只留给组织者。回收后核对原始交付物、两位评审的身份与回执，按试次和代号将解盲结果填进 candidate.json 对应的 preference。程序校验留存页面、媒体和回执字段，不能证明实际播放或人员独立性。逐项评分仍走原协议，练习卷不得并入正式结果。
+
+#### 本机浏览器审片
+
+在各自机器上从技能根目录运行下列命令，第二位使用另一份卷和不同的回执路径。只处理可信的本地短片，每个进程将一份试卷的媒体放在内存中。
+
+```bash
+python3 -B eval/review_server.py packets/review-1 vote1.json
+```
+
+打开程序打印的临时回环地址。每组按原速分别播放两段。循环题可点“连播五轮”，重看某个时刻可用“从头播放”恢复进度条。核实媒体正常、填写代号、偏好、时点和依据，提交到本机后确认文件存在，再用 Ctrl+C 结束服务。单份回执只写一次。播放次数只是操作提示。独立评审必须自己看片，程序不会凭播放次数评分。
 
 ## 演进与回归
 

@@ -56,6 +56,7 @@ SUITE = [
     "sequence_checks.py",
     "blind.py",
     "ballot.html",
+    "review_server.py",
     "response_checks.mjs",
     "toolkit_checks.py",
     "studio_smoke.py",

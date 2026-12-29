@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>动画对照审片</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1140px;padding:3vw;background:#12181b;color:#f0f5f2;font:16px/1.6 system-ui}
@@ -10,10 +10,10 @@ header,.row{display:flex;align-items:center;justify-content:space-between;gap:1r
 small,footer{color:#a5b9bb}h1{font-size:1.4rem}h2{font-size:1.15rem;font-weight:500}
 section{border-top:1px solid #445154;margin-top:2rem;padding:1rem 0}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
-video{width:100%;max-height:52vh;display:block;background:#090d10}strong{color:#a3e6c9}
+video{width:100%;height:clamp(180px,32vh,440px);object-fit:contain;max-height:52vh;display:block;background:#090d10}strong{color:#a3e6c9}
 input,textarea,button{font:inherit;border:1px solid #546872;border-radius:5px;padding:.4rem .7rem;color:inherit;background:#1d272c;max-width:100%}
 textarea{width:100%;resize:vertical}fieldset{border:none;padding:.7rem 0;margin:0;display:flex;gap:1.5rem}
-button{background:#a3e6c9;color:#0e221f;cursor:pointer;font-weight:600}label{display:block;margin:.4rem 0}
+button{margin:.35rem .35rem 0 0;background:#a3e6c9;color:#0e221f;cursor:pointer;font-weight:600}label{display:block;margin:.4rem 0}
 input[type=radio]{accent-color:#a3e6c9}footer{margin:1rem 0}#status{color:#f8bd76}
 @media(max-width:680px){.pair{grid-template-columns:1fr}}
 </style>
@@ -36,7 +36,34 @@ const sections=data.items.map(({id,brief},i)=>{
       const video=document.createElement('video');
       video.src=id+'-'+side+'.mp4'; video.controls=true; video.preload='metadata';
       video.onplay=()=>document.querySelectorAll('video').forEach(v=>{if(v!==video)v.pause()});
-      pane.append(video);el.querySelector('.pair').append(pane);
+      const progress=document.createElement('small');
+      progress.textContent='正在读取视频';
+      let cycles=0, last=0;
+      video.ontimeupdate=()=>{
+        const t=video.currentTime;
+        if(video.loop && last>video.duration*.65 && t<video.duration*.35){
+          cycles++;
+          progress.textContent='第 '+(cycles+1)+' 轮';
+          if(cycles>=4)video.loop=false;
+        }
+        last=t;
+      };
+      video.onloadedmetadata=()=>progress.textContent='时长 '+video.duration.toFixed(2)+' 秒';
+      video.onended=()=>{video.controls=true;progress.textContent='已播放至片尾 '+(++cycles)+' 次'};
+      video.onerror=()=>progress.textContent='加载失败，请停止评分';
+      const play=document.createElement('button');
+      play.textContent='从头播放 '+side;
+      const repeat=document.createElement('button');
+      repeat.textContent='连播五轮 '+side;
+      function start(loop){
+        cycles=0;last=0;video.loop=loop;video.controls=!loop;
+        video.currentTime=0;video.playbackRate=1;
+        progress.textContent=loop?'第 1 轮':'播放中';
+        video.play().catch(()=>{video.controls=true;progress.textContent='播放失败'});
+      }
+      play.onclick=()=>start(false);
+      repeat.onclick=()=>start(true);
+      pane.append(video,play,repeat,document.createTextNode('  '),progress);el.querySelector('.pair').append(pane);
     }
     const label=document.createElement('label');
     const radio=document.createElement('input');
@@ -47,7 +74,13 @@ const sections=data.items.map(({id,brief},i)=>{
   document.querySelector('main').append(el);
   return el;
 });
-document.querySelector('#save').onclick=()=>{
+const save=document.querySelector('#save');
+const local=location.protocol==='http:' && location.hostname==='127.0.0.1';
+if(local){
+  save.textContent='提交到本机';
+  document.querySelector('footer').textContent='提交后保存为本机 JSON 文件。每份只可提交一次。';
+}
+save.onclick=async()=>{
   const judge=document.querySelector('#judge').value.trim(),answers={},status=document.querySelector('#status');
   if(!judge){status.textContent='请填评审代号';return}
   for(const [i,el] of sections.entries()){
@@ -55,8 +88,22 @@ document.querySelector('#save').onclick=()=>{
     if(!row.every(Boolean)){status.textContent='第 '+(i+1)+' 组记录不完整';return}
     answers[data.items[i].id]=row;
   }
+  const record=JSON.stringify({packet:data.packet,judge,answers});
+  if(local){
+    save.disabled=true;
+    try {
+      const response=await fetch('submit',{method:'POST',headers:{'Content-Type':'application/json'},body:record});
+      if(response.status===201){
+        status.textContent='已保存评审记录，共 '+sections.length+' 组';
+        document.querySelectorAll('input,textarea').forEach(el=>el.disabled=true);
+        return;
+      }
+      if(response.status===409){status.textContent='此卷已提交，原记录已保留';return}
+    }catch{}
+    status.textContent='提交失败，请检查本机服务并重试';save.disabled=false;return;
+  }
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({packet:data.packet,judge,answers})],{type:'application/json'}));
+  a.href=URL.createObjectURL(new Blob([record],{type:'application/json'}));
   a.download='ballot-'+data.packet+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   status.textContent='请保留下载的 JSON 文件';
 };
