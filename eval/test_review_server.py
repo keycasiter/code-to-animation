@@ -51,3 +51,17 @@ class LocalReview(unittest.TestCase):
         path.symlink_to(path.with_suffix(".bak"))
         with self.assertRaises(ValueError):
             review_server.load_packet(self.folder)
+
+    def test_cancelled_media_request(self):
+        from unittest.mock import patch
+
+        with patch.object(review_server, "ThreadingHTTPServer") as server:
+            review_server.service(self.folder, self.folder.parent / "receipt.json")
+            handler = server.call_args.args[1]
+        with patch.object(review_server.BaseHTTPRequestHandler, "handle") as handle:
+            for error in (BrokenPipeError, ConnectionResetError):
+                handle.side_effect = error
+                handler.handle(handler.__new__(handler))
+            handle.side_effect = RuntimeError
+            with self.assertRaises(RuntimeError):
+                handler.handle(handler.__new__(handler))

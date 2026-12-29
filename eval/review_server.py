@@ -50,6 +50,13 @@ def service(folder, receipt):
     require(not receipt.exists(), "provide a new receipt path")
 
     class Review(BaseHTTPRequestHandler):
+        def handle(self):
+            # Seeking or closing a tab can cancel a pending MP4 range request.
+            try:
+                super().handle()
+            except (BrokenPipeError, ConnectionResetError):
+                self.close_connection = True
+
         def log_message(self, *args):
             pass
 
