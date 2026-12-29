@@ -26,6 +26,7 @@ FILES = {
             craft="anti-slop",
             tech="production-techniques",
             shot="shot-design",
+            direction="shot-design",
             space="spatial-motion",
             impl="implementation-patterns",
             frame="frame-rendering",
@@ -34,7 +35,9 @@ FILES = {
     },
 }
 TRIALS = ("normal", "boundary", "holdout")
+FIRST_READ = {"shot.first", "direction.cause"}
 CREATIVE = {
+    "direction",
     "perception",
     "layout",
     "edit",
@@ -155,7 +158,7 @@ def template(source, suite, groups):
                         scores={k: [None, "", ""] for k in keys},
                         **(
                             {"first_read": "", "clip": ""}
-                            if "shot.first" in keys
+                            if FIRST_READ.intersection(keys)
                             else {}
                         ),
                     )
@@ -187,7 +190,7 @@ def nonempty(x):
     return isinstance(x, str) and bool(x.strip())
 
 
-def check_first_read(folder, artifact, reviewer):
+def check_first_read(folder, artifact, reviewer, *, cause=False):
     ref = reviewer["first_read"]
     verify_file(folder, ref)
     receipt = read(folder / ref["path"])
@@ -195,7 +198,9 @@ def check_first_read(folder, artifact, reviewer):
     entry = receipt["reads"][reviewer["clip"]]
     obs = entry["observation"]
     require(
-        isinstance(obs, list) and len(obs) == 3 and all(map(nonempty, obs)),
+        isinstance(obs, list)
+        and len(obs) == (4 if cause else 3)
+        and all(map(nonempty, obs)),
         "incomplete first read",
     )
     try:
@@ -235,8 +240,10 @@ def grade(folder, obj, blank):
         keys = set(expected["reviews"][0]["scores"])
         for j in judges:
             require(set(j["scores"]) == keys, run + " atom coverage differs")
-            if "shot.first" in keys:
-                check_first_read(folder, r["artifact"], j)
+            if FIRST_READ.intersection(keys):
+                check_first_read(
+                    folder, r["artifact"], j, cause="direction.cause" in keys
+                )
         for k in sorted(keys):
             pair = []
             for j in judges:

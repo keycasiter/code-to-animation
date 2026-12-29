@@ -170,3 +170,49 @@ def shot_proof(video, frames):
             with Image.open(file) as decoded:
                 result[f] = decoded.convert("RGB")
         return result
+
+
+def cue_windows(samples, thresholds):
+    """Inclusive spans of measured cues in one continuous, zero-based shot window.
+
+    Each (frame, mapping) must include every channel. Gaps and overlaps describe
+    threshold crossings, never comprehension, causality or visual quality.
+    """
+    from math import isfinite
+
+    if not thresholds or any(not isfinite(x) or x <= 0 for x in thresholds.values()):
+        raise ValueError("supply a positive finite threshold per channel")
+
+    def mark(spans, frame):
+        if spans and spans[-1][1] == frame - 1:
+            spans[-1] = (spans[-1][0], frame)
+        else:
+            spans.append((frame, frame))
+
+    active = {key: [] for key in thresholds}
+    gaps, overlaps = [], []
+    previous = None
+    for frame, values in samples:
+        if (
+            type(frame) is not int
+            or frame < 0
+            or (previous is not None and frame != previous + 1)
+        ):
+            raise ValueError("expected consecutive frame indices")
+        if values.keys() != thresholds.keys():
+            raise ValueError("measure every declared channel and no others")
+        count = 0
+        for key, x in values.items():
+            if not isfinite(x) or x < 0:
+                raise ValueError("expected finite non-negative measurements")
+            if x >= thresholds[key]:
+                mark(active[key], frame)
+                count += 1
+        if count == 0:
+            mark(gaps, frame)
+        elif count > 1:
+            mark(overlaps, frame)
+        previous = frame
+    if previous is None:
+        raise ValueError("empty observation window")
+    return dict(active=active, gaps=gaps, overlaps=overlaps)

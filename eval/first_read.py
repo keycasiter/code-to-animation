@@ -32,16 +32,20 @@ def prepare(packets, out):
                     and digest(source) == stamp,
                     "changed or invalid media",
                 )
-                order.append((source, stamp))
+                order.append(
+                    (source, stamp, 4 if item["run"].startswith("direction.") else 3)
+                )
         secrets.SystemRandom().shuffle(order)
-        for n, (path, stamp) in enumerate(order, 1):
+        for n, (path, stamp, fields) in enumerate(order, 1):
             alias = f"{n:03d}-{secrets.token_hex(4)}"
             shutil.copyfile(path, folder / (alias + ".mp4"))
-            clips[alias] = dict(sha256=stamp, media=path.name)
+            clips[alias] = dict(sha256=stamp, media=path.name, fields=fields)
         mapping[folder.name] = clips
         dump(
             folder / "observations.json",
-            dict(judge="", reads={a: ["", "", ""] for a in clips}),
+            dict(
+                judge="", reads={a: [""] * item["fields"] for a, item in clips.items()}
+            ),
         )
     dump(out / "private.json", mapping)
 
@@ -59,8 +63,10 @@ def lock(folder, receipt):
     for key, info in names.items():
         text = rows[key]
         require(
-            isinstance(text, list) and len(text) == 3 and all(map(nonempty, text)),
-            "need first impression, outcome and time",
+            isinstance(text, list)
+            and len(text) == info.get("fields", 3)
+            and all(map(nonempty, text)),
+            "complete all observation fields including cause when requested",
         )
         stamp = digest(folder / (key + ".mp4"))
         require(stamp == info["sha256"], "changed media")

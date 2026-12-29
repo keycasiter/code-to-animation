@@ -120,3 +120,16 @@ def chain(points, anchor, steps, dt=1 / 120, gravity=(0, 980), drag=0.01, passes
                 new[i + 1] = tuple(y - d for y, d in zip(b, delta))
         old, pos = pos, new
         yield tuple(pos)
+
+
+def envelope(t, start, peak, end):
+    """Unit pulse with independent attack and release. Equal times make hard edges."""
+    if not all(map(isfinite, (t, start, peak, end))) or not start <= peak <= end:
+        raise ValueError("use finite times with start <= peak <= end")
+    if t == peak:
+        return 1.0
+    if t <= start or t >= end:
+        return 0.0
+    return smooth(
+        (t - start) / (peak - start) if t < peak else (end - t) / (end - peak)
+    )

@@ -55,7 +55,7 @@ python3 -B eval/run.py full --base "$BASE" --evidence "$work/pair" --out "$work/
 | 命令 | 作用 |
 |---|---|
 | auto | 检查生产文件清单、正文行归属、测试 ID 与可执行断言。可加 --target 指向待测技能，--base 用同一套机器测试重跑旧版。review 保持 NOT_RUN。 |
-| prepare | 生成 briefs.json、base.json、candidate.json 空表。每版 26 题 × 3 次。只向执行者发单题和必要素材，边界和保留集另拟等价输入。 |
+| prepare | 生成 briefs.json、base.json、candidate.json 空表。每版 27 题 × 3 次。只向执行者发单题和必要素材，边界和保留集另拟等价输入。 |
 | hash | 用 `python3 -B eval/run.py hash --evidence 文件` 取得文件 SHA-256。 |
 | scoped | 使用 prepare 的同一份表，运行 `python3 -B eval/run.py scoped --case perception --base "$BASE" --evidence "$work/pair" --out "$work/scoped.json"`。机器项仍全量执行，作品验证指定题的全部三对试次。scoped_ok 只用于专项，release 恒为 false。 |
 | full | 重新运行两版机器测试并检查配对证据。只有 release 为 true 可作为完整通过。退出 0 为所选模式成功，1 为未达标，2 为配置或运行阻断。 |
@@ -94,7 +94,7 @@ python3 -B eval/review_server.py packets/review-1 vote1.json
 
 ### 无题面首读
 
-perception 先做一次无提示观察。组织者先按上文打包，再运行以下命令。每位评审只收到对应 reader 目录的独立副本。首次观看前不发题面、配对页、实现、评分表或 private.json。若使用 AI，注明观察方式、图像顺序和能否实播，不推断真人体验。
+perception 和 direction 先做一次无提示观察。组织者先按上文打包，再运行以下命令。每位评审只收到对应 reader 目录的独立副本。首次观看前不发题面、配对页、实现、评分表或 private.json。若使用 AI，注明观察方式、图像顺序和能否实播，不推断真人体验。
 
 ```bash
 PAIR="$work/pair"
@@ -104,9 +104,9 @@ python3 -B eval/first_read.py lock fresh/reader-1 "$PAIR/read1.json"
 python3 -B eval/first_read.py lock fresh/reader-2 "$PAIR/read2.json"
 ```
 
-评审填 judge 和每条片的三项记录 `[首先注意的变化,看到的结果,时点或帧号]`。确实没认出时如实记录。两份均锁定后再发对应 review 目录，锁定偏好后再检查匿名源码和评分依据。不同接收端的迁移分需要独立观察记录。若同一评审已知道目标，重看不算首次辨识。
+评审填 judge 和每条片的三项记录 `[首先注意的变化,看到的结果,时点或帧号]`。direction 另填第四项「是什么促成了结果，画面依据在哪里」。确实没认出时如实记录。两份均锁定后再发对应 review 目录，锁定偏好后再检查匿名源码和评分依据。不同接收端的迁移分需要独立观察记录。若同一评审已知道目标，重看不算首次辨识。
 
-- 在每个含 shot.first 的试次里，每位评审的 first_read 填回执文件引用（path 和 sha256），clip 填该版对应的匿名 MP4 文件名，产物包根目录放唯一 final.mp4。程序比对身份、原票摘要和片源字节。观察顺序、首次看到的含义与媒体是否真实观看仍需独立复核。
+- 在每个含 shot.first 或 direction.cause 的试次里，每位评审的 first_read 填回执文件引用（path 和 sha256），clip 填该版对应的匿名 MP4 文件名，产物包根目录放唯一 final.mp4。程序比对身份、原票摘要和片源字节。观察顺序、首次看到的含义与媒体是否真实观看仍需独立复核。
 - 先冻结可接受的等义表达、观察尺寸和必须保留的表现。主变化经提示才读出、结果缺关键关系、中段跟丢、误损指定表现或实际仅试单一方案，分别在对应项按部分成立评 2 分。未执行观察或无法确定是否比较过时留空。工具检测到同步或低对比度不能直接扣分。
 - 对照成本按短段核算。用有意同步的多主体任务检查误删，用 patch 的纯局部修改检查是否平白要求额外制作。固定帧回放用动态段查倒拨，静止取样无法验证时换段。评测素材和分数不写进生产参考。
 
@@ -115,6 +115,12 @@ python3 -B eval/first_read.py lock fresh/reader-2 "$PAIR/read2.json"
 修改前在旧版复现失败，先把输入、误判和应有行为固化为测试。修改后对照 auto 的 changed 和 unmapped 逐项重审。新能力增加稳定 ID、具体反例和迁移条件，保持原 ID 语义。审查完才按实际文件摘要逐项更新 scope.json。源行变动同步重定位。baseline.json 保存首版真实观测及 ID 下限，已知失败仍是失败。每次发布保留上次完整报告及对应检出，用同一版规则重新测两侧。评测规则变化时独立审查删除或放宽项，避免用改分代替修复。
 
 仓库的 Skill machine checks 工作流在拉取请求、主分支推送和手动启动时运行自测与 auto。完整评测保留在授权的本地环境，避免上传原始作品。分支保护和正式发布权限由仓库另行配置。full 需要两个生产内容不同的版本，纯评测维护用自测、故障注入和 auto 验证。
+
+### 因果与质感专项复测
+
+direction 只评匿名成片。两位评审分别在约定小窗与原宽首次观察。锁定原票后，按同一片源摘要核对两份首读能否独立定位作用点，再用两种尺寸查传递时刻、余势、材质和结果。只给评审同一片的匿名观察，隐藏另一人的打分和偏好。源代码正确、提供更多制作记录均不加作品分。
+
+edit 另取同一峰值改变释放时长，scan 另对指定区间的提示做通道观察。按实际可见证据评分，无需特定函数。
 
 ### 动画专项复测
 

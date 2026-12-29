@@ -184,3 +184,81 @@ def perception_checks(root, folder, eq):
         lambda: tool.shot_proof(path, [1, 5]),
         "ValueError",
     )
+
+    kinetics = load("kinetics")
+
+    def probe(key, func, goal, fn, expected):
+        module, name = (
+            (kinetics, "kinetics") if func == "envelope" else (tool, "visual_checks")
+        )
+        method = getattr(module, func, None)
+        try:
+            actual = fn(method) if method else "missing"
+        except ValueError:
+            actual = "ValueError"
+        eq("direction." + key, f"assets/{name}.py", func, goal, actual, expected)
+
+    def env(key, goal, fn, expected="ValueError"):
+        probe(key, "envelope", goal, fn, expected)
+
+    env(
+        "extent",
+        "起止为零且峰值唯一",
+        lambda e: [e(i, 2, 4, 8) for i in (1, 2, 3, 4, 6, 8, 9)],
+        [0, 0, 0.5, 1, 0.5, 0, 0],
+    )
+    env(
+        "isolate",
+        "峰后变化不影响上升段",
+        lambda e: all(e(i, 0, 5, 8) == e(i, 0, 5, 12) for i in range(6))
+        and e(7, 0, 5, 8) < e(7, 0, 5, 12),
+        True,
+    )
+    env("instant", "瞬时起落", lambda e: [e(i, 1, 1, 1) for i in (0, 1, 2)], [0, 1, 0])
+    env("subframe", "非整数时刻与瞬发", lambda e: e(0.75, 0.5, 0.5, 1), 0.5)
+    env("reverse", "拒绝逆序时刻", lambda e: e(0, 0, 4, 3))
+    env("invalid", "拒绝非有限值", lambda e: e(float("nan"), 0, 4, 5))
+
+    def windows(key, goal, fn, expected="ValueError"):
+        probe(key, "cue_windows", goal, fn, expected)
+
+    def read(w):
+        return w(
+            (
+                (i, dict(a=x, b=y))
+                for i, (x, y) in enumerate([(3, 0), (4, 2), (0, 0), (0, 5), (0, 5)], 7)
+            ),
+            dict(a=3, b=2),
+        )
+
+    windows(
+        "ranges",
+        "独立阈值与重复出现",
+        lambda w: read(w)["active"],
+        {"a": [(7, 8)], "b": [(8, 8), (10, 11)]},
+    )
+    windows("gaps", "保留真实断档", lambda w: read(w)["gaps"], [(9, 9)])
+    windows("overlap", "同时可见单独标记", lambda w: read(w)["overlaps"], [(8, 8)])
+    windows(
+        "handoff",
+        "相邻接替可无重合",
+        lambda w: w([(3, {"a": 1, "b": 0}), (4, {"a": 0, "b": 1})], {"a": 1, "b": 1})[
+            "gaps"
+        ],
+        [],
+    )
+    windows(
+        "absent",
+        "整段均无提示",
+        lambda w: w([(5, {"a": 0})], {"a": 1}),
+        {"active": {"a": []}, "gaps": [(5, 5)], "overlaps": []},
+    )
+    windows(
+        "skip",
+        "缺帧不当作提示中断",
+        lambda w: w([(i, {"a": 1}) for i in [2, 4]], {"a": 1}),
+    )
+    windows("unknown", "缺通道不当作不可见", lambda w: w([(3, {"b": 0})], {"a": 1}))
+    windows("bad", "拒绝无效观测", lambda w: w([(3, {"a": float("nan")})], {"a": 1}))
+    windows("empty", "空序列无证据", lambda w: w([], {"a": 1}))
+    windows("threshold", "阈值须为正", lambda w: w([(3, {"a": 1})], {"a": 0}))

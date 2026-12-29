@@ -77,3 +77,5 @@ movie("probe.mp4", (640, 360), 24, 48, draw)
 | 担心缩小或遮挡后丢失主体 | `visibility_review(rgb, full, seen, width=w)`。取成片帧，传入同坐标的完整和遮挡后主体 L 遮罩，128 起算前景。 | visible 是原尺寸可见比例，省略 seen 则未知。footprint 是目标宽度下的可见像素数。gray_gap 比较内外一像素环的平均灰度，缺环返回空。等亮换色和纹理需目视判断。 |
 | 对象变化或落点待核实 | `shot_proof(path, frames)` 返回帧号到 RGB 图的映射。用不超过 32 个严格递增的零基解码帧号覆盖前、转折、后与邻帧。 | 比较实片与预期关系，缺帧报错。变帧率按显示时间选点。片段证据不能替代完整播放。 |
 | 倒拨与重试 | `seek_probe(render, k, later)`，render 按帧返回 RGB、RGBA、L 图或稳定序列化的状态字节。 | trace 留存帧号与摘要。drift 查共享状态，unchanged 另选动态段，repeatable 仅证明抽测点精确复现。实时交互另测中断与恢复。 |
+| 要独立改变提示的起落 | [kinetics.py](../assets/kinetics.py) 的 `envelope(t, start, peak, end)` 用同一时间单位，起落分别平滑插值。固定 start、peak 和幅度，仅变 end。 | 峰为 1，区间外为 0。时刻相等对应瞬间起落。窄峰可能落在采样点之间，检查实际输出。不能用包络替换真实事件或物体动力学。 |
+| 怀疑多处提示未接上 | `cue_windows(samples, thresholds)` 接收连续的 `(帧号, 各通道实测值字典)`。从目标尺寸解码帧取局部位移、可见面积等非负值。用已知有、无提示的帧给每个通道定正阈值，缺测不可填零。 | active 给出各通道达到阈值的闭区间，gaps 是都未达标的区间，overlaps 是多项同时达标的区间。只测目标时窗，回看区间边缘。刻意留白、同步和遮挡均需结合画面判断，数值不能证明观众理解。 |
