@@ -1,4 +1,4 @@
 interface:
   display_name: "代码视频与动画"
-  short_description: "用代码制作视频与动画，覆盖场景搭建、时间线编排、渲染、导出和验收"
-  default_prompt: "用 $code-to-animation 把这个创意做成视频。根据目标选择实现方案，交付可运行源码和成片。"
+  short_description: "用代码制作视频与交互动效，改进镜头、节奏与模板化表现，验证实际成品"
+  default_prompt: "用 $code-to-animation 实现或改进这个动态创意。结合使用场景，交付并验证所需的成片、交互体验或源码。"

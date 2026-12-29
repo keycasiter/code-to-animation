@@ -1,0 +1,994 @@
+{
+  "auto": {
+    "clock.before": {
+      "actual": "0",
+      "expected": "0",
+      "file": "assets/frame-clock.mjs",
+      "goal": "progress(-1,4,7)",
+      "lines": "17-19",
+      "ok": true
+    },
+    "clock.default": {
+      "actual": "10",
+      "expected": "10",
+      "file": "assets/frame-clock.mjs",
+      "goal": "默认分母",
+      "lines": "23",
+      "ok": true
+    },
+    "clock.denominator": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法事件 1,1,1,0",
+      "lines": "24-33",
+      "ok": true
+    },
+    "clock.empty": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法区间或帧 2,2,2",
+      "lines": "3-16",
+      "ok": true
+    },
+    "clock.end": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法区间或帧 0,0,0",
+      "lines": "3-16",
+      "ok": true
+    },
+    "clock.first": {
+      "actual": "0",
+      "expected": "0",
+      "file": "assets/frame-clock.mjs",
+      "goal": "progress(4,4,7)",
+      "lines": "17-19",
+      "ok": true
+    },
+    "clock.fraction": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法区间或帧 1.1,0,2",
+      "lines": "3-16",
+      "ok": true
+    },
+    "clock.grid": {
+      "actual": "true",
+      "expected": "true",
+      "file": "assets/frame-clock.mjs",
+      "goal": "不同采样率下前一帧严格早于事件",
+      "lines": "28-34",
+      "ok": true
+    },
+    "clock.large": {
+      "actual": "9007199254740991",
+      "expected": "9007199254740991",
+      "file": "assets/frame-clock.mjs",
+      "goal": "大整数乘积换算",
+      "lines": "28-34",
+      "ok": true
+    },
+    "clock.last": {
+      "actual": "1",
+      "expected": "1",
+      "file": "assets/frame-clock.mjs",
+      "goal": "progress(6,4,7)",
+      "lines": "17-19",
+      "ok": true
+    },
+    "clock.middle": {
+      "actual": "0.5",
+      "expected": "0.5",
+      "file": "assets/frame-clock.mjs",
+      "goal": "progress(5,4,7)",
+      "lines": "17-19",
+      "ok": true
+    },
+    "clock.negative": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法事件 -1,1,1",
+      "lines": "24-33",
+      "ok": true
+    },
+    "clock.numerator": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法事件 1,1,0",
+      "lines": "24-33",
+      "ok": true
+    },
+    "clock.outside": {
+      "actual": "1",
+      "expected": "1",
+      "file": "assets/frame-clock.mjs",
+      "goal": "progress(7,4,7)",
+      "lines": "17-19",
+      "ok": true
+    },
+    "clock.overflow": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法事件 9007199254740991,1,2",
+      "lines": "24-33",
+      "ok": true
+    },
+    "clock.rate": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法事件 1,0,1",
+      "lines": "24-33",
+      "ok": true
+    },
+    "clock.reverse": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法区间或帧 3,3,2",
+      "lines": "3-16",
+      "ok": true
+    },
+    "clock.single": {
+      "actual": "1",
+      "expected": "1",
+      "file": "assets/frame-clock.mjs",
+      "goal": "单帧直达",
+      "lines": "18",
+      "ok": true
+    },
+    "clock.start": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法区间或帧 0,-1,2",
+      "lines": "3-16",
+      "ok": true
+    },
+    "clock.tick": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法事件 0.5,1,1",
+      "lines": "24-33",
+      "ok": true
+    },
+    "clock.tick8007": {
+      "actual": "5",
+      "expected": "5",
+      "file": "assets/frame-clock.mjs",
+      "goal": "48kHz 事件 8007",
+      "lines": "28-34",
+      "ok": true
+    },
+    "clock.tick8008": {
+      "actual": "5",
+      "expected": "5",
+      "file": "assets/frame-clock.mjs",
+      "goal": "48kHz 事件 8008",
+      "lines": "28-34",
+      "ok": true
+    },
+    "clock.tick8009": {
+      "actual": "6",
+      "expected": "6",
+      "file": "assets/frame-clock.mjs",
+      "goal": "48kHz 事件 8009",
+      "lines": "28-34",
+      "ok": true
+    },
+    "clock.unsafe": {
+      "actual": "RangeError",
+      "expected": "RangeError",
+      "file": "assets/frame-clock.mjs",
+      "goal": "非法区间或帧 9007199254740992,0,2",
+      "lines": "3-16",
+      "ok": true
+    },
+    "clock.zero": {
+      "actual": "0",
+      "expected": "0",
+      "file": "assets/frame-clock.mjs",
+      "goal": "时间原点",
+      "lines": "28-34",
+      "ok": true
+    },
+    "links.SKILL": {
+      "actual": [],
+      "expected": [],
+      "file": "SKILL.md",
+      "goal": "本地路径与标题锚点",
+      "lines": "1",
+      "ok": true
+    },
+    "links.finished-review": {
+      "actual": [],
+      "expected": [],
+      "file": "references/finished-review.md",
+      "goal": "本地路径与标题锚点",
+      "lines": "1",
+      "ok": true
+    },
+    "links.frame-rendering": {
+      "actual": [],
+      "expected": [],
+      "file": "references/frame-rendering.md",
+      "goal": "本地路径与标题锚点",
+      "lines": "1",
+      "ok": true
+    },
+    "links.implementation-patterns": {
+      "actual": [],
+      "expected": [],
+      "file": "references/implementation-patterns.md",
+      "goal": "本地路径与标题锚点",
+      "lines": "1",
+      "ok": true
+    },
+    "links.production-techniques": {
+      "actual": [],
+      "expected": [],
+      "file": "references/production-techniques.md",
+      "goal": "本地路径与标题锚点",
+      "lines": "1",
+      "ok": true
+    },
+    "links.shot-design": {
+      "actual": [],
+      "expected": [],
+      "file": "references/shot-design.md",
+      "goal": "本地路径与标题锚点",
+      "lines": "1",
+      "ok": true
+    },
+    "links.spatial-motion": {
+      "actual": [],
+      "expected": [],
+      "file": "references/spatial-motion.md",
+      "goal": "本地路径与标题锚点",
+      "lines": "1",
+      "ok": true
+    },
+    "load.finished-review": {
+      "actual": true,
+      "expected": true,
+      "file": "SKILL.md",
+      "goal": "入口可达 references/finished-review.md",
+      "lines": "20-31",
+      "ok": true
+    },
+    "load.frame-rendering": {
+      "actual": true,
+      "expected": true,
+      "file": "SKILL.md",
+      "goal": "入口可达 references/frame-rendering.md",
+      "lines": "20-31",
+      "ok": true
+    },
+    "load.implementation-patterns": {
+      "actual": true,
+      "expected": true,
+      "file": "SKILL.md",
+      "goal": "入口可达 references/implementation-patterns.md",
+      "lines": "20-31",
+      "ok": true
+    },
+    "load.production-techniques": {
+      "actual": true,
+      "expected": true,
+      "file": "SKILL.md",
+      "goal": "入口可达 references/production-techniques.md",
+      "lines": "20-31",
+      "ok": true
+    },
+    "load.shot-design": {
+      "actual": true,
+      "expected": true,
+      "file": "SKILL.md",
+      "goal": "入口可达 references/shot-design.md",
+      "lines": "20-31",
+      "ok": true
+    },
+    "load.spatial-motion": {
+      "actual": true,
+      "expected": true,
+      "file": "SKILL.md",
+      "goal": "入口可达 references/spatial-motion.md",
+      "lines": "20-31",
+      "ok": true
+    },
+    "meta.asset": {
+      "actual": true,
+      "expected": true,
+      "file": "references/implementation-patterns.md",
+      "goal": "帧时钟可发现",
+      "lines": "14",
+      "ok": true
+    },
+    "meta.checklist": {
+      "actual": true,
+      "expected": true,
+      "file": "SKILL.md",
+      "goal": "交付检查项",
+      "lines": "35-37",
+      "ok": true
+    },
+    "meta.default_prompt": {
+      "actual": true,
+      "expected": true,
+      "file": "agents/openai.yaml",
+      "goal": "界面字段非空",
+      "lines": "4",
+      "ok": true
+    },
+    "meta.desc": {
+      "actual": true,
+      "expected": true,
+      "file": "SKILL.md",
+      "goal": "描述长度 51…1024",
+      "lines": "3",
+      "ok": true
+    },
+    "meta.display_name": {
+      "actual": true,
+      "expected": true,
+      "file": "agents/openai.yaml",
+      "goal": "界面字段非空",
+      "lines": "2",
+      "ok": true
+    },
+    "meta.executable": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "脚本可执行",
+      "lines": "1",
+      "ok": true
+    },
+    "meta.invocation": {
+      "actual": true,
+      "expected": true,
+      "file": "agents/openai.yaml",
+      "goal": "默认调用目标",
+      "lines": "4",
+      "ok": true
+    },
+    "meta.keys": {
+      "actual": [],
+      "expected": [],
+      "file": "SKILL.md",
+      "goal": "无未知头字段",
+      "lines": "1-4",
+      "ok": true
+    },
+    "meta.name": {
+      "actual": "code-to-animation",
+      "expected": "code-to-animation",
+      "file": "SKILL.md",
+      "goal": "注册名",
+      "lines": "2",
+      "ok": true
+    },
+    "meta.short_description": {
+      "actual": true,
+      "expected": true,
+      "file": "agents/openai.yaml",
+      "goal": "界面字段非空",
+      "lines": "3",
+      "ok": true
+    },
+    "meta.size": {
+      "actual": true,
+      "expected": true,
+      "file": "SKILL.md",
+      "goal": "入口不超过 500 行",
+      "lines": "1-37",
+      "ok": true
+    },
+    "pair.one": {
+      "actual": [
+        1,
+        1,
+        1
+      ],
+      "expected": [
+        1,
+        1,
+        1
+      ],
+      "file": "references/finished-review.md",
+      "goal": "解码亮窗数 f23…25",
+      "lines": "8-13",
+      "ok": true
+    },
+    "pair.two": {
+      "actual": [
+        1,
+        2,
+        1
+      ],
+      "expected": [
+        1,
+        2,
+        1
+      ],
+      "file": "references/finished-review.md",
+      "goal": "解码亮窗数 f23…25",
+      "lines": "8-13",
+      "ok": true
+    },
+    "video.audioonly": {
+      "actual": "no video stream was found",
+      "expected": "no video",
+      "file": "scripts/verify_video.py",
+      "goal": "仅音频",
+      "lines": "117-126",
+      "ok": true
+    },
+    "video.coarse": {
+      "actual": "frame cadence: video time base is too coarse for the requested fps",
+      "expected": "too coarse",
+      "file": "scripts/verify_video.py",
+      "goal": "PTS [0, 1]",
+      "lines": "71-102",
+      "ok": true
+    },
+    "video.codec": {
+      "actual": "video codec: expected hevc, got h264",
+      "expected": "video codec:",
+      "file": "scripts/verify_video.py",
+      "goal": "--video-codec hevc",
+      "lines": "147-156",
+      "ok": true
+    },
+    "video.corrupt": {
+      "actual": "ffprobe: [mov,mp4,m4a,3gp,3g2,mj2 @ <addr>] moov atom not found\n<fixture>/bad.mp4: Invalid data found when processing input",
+      "expected": "ffprobe",
+      "file": "scripts/verify_video.py",
+      "goal": "无效容器",
+      "lines": "112-115",
+      "ok": true
+    },
+    "video.count": {
+      "actual": "verify_video.py: error: --frames requires a positive integer",
+      "expected": "error: --frames",
+      "file": "scripts/verify_video.py",
+      "goal": "--frames 0",
+      "lines": "210-215",
+      "ok": true
+    },
+    "video.cover": {
+      "actual": [
+        "no video stream was found"
+      ],
+      "expected": [
+        "no video stream was found"
+      ],
+      "file": "scripts/verify_video.py",
+      "goal": "cover",
+      "lines": "117-169",
+      "ok": true
+    },
+    "video.decode": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "确实解码",
+      "lines": "184-189",
+      "ok": true
+    },
+    "video.drift": {
+      "actual": "frame cadence: frame 2 is at tick 85, expected 83..84 after frame 0",
+      "expected": "frame 2",
+      "file": "scripts/verify_video.py",
+      "goal": "PTS [0, 42, 85]",
+      "lines": "71-102",
+      "ok": true
+    },
+    "video.duplicate": {
+      "actual": "frame cadence: frame 2 is at tick 42, expected 83..84 after frame 0",
+      "expected": "frame 2",
+      "file": "scripts/verify_video.py",
+      "goal": "PTS [0, 42, 42]",
+      "lines": "71-102",
+      "ok": true
+    },
+    "video.duration": {
+      "actual": "duration: expected 2.1±0.0416667s, got 2.0",
+      "expected": "duration:",
+      "file": "scripts/verify_video.py",
+      "goal": "--duration 2.1",
+      "lines": "158-171",
+      "ok": true
+    },
+    "video.exit": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "工具失败可诊断 exit status 3",
+      "lines": "42-52",
+      "ok": true
+    },
+    "video.fps": {
+      "actual": "average fps: expected 25, got 24",
+      "expected": "average fps:",
+      "file": "scripts/verify_video.py",
+      "goal": "--fps 25",
+      "lines": "147-156",
+      "ok": true
+    },
+    "video.frames": {
+      "actual": "frame count: expected 47, got 48",
+      "expected": "frame count:",
+      "file": "scripts/verify_video.py",
+      "goal": "--frames 47",
+      "lines": "173-177",
+      "ok": true
+    },
+    "video.grid": {
+      "actual": "pass",
+      "expected": "pass",
+      "file": "scripts/verify_video.py",
+      "goal": "24fps 1/1000 PTS [0, 42, 83, 125]",
+      "lines": "90-101",
+      "ok": true
+    },
+    "video.infinity": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "拒绝 inf",
+      "lines": "12-19",
+      "ok": true
+    },
+    "video.jitter": {
+      "actual": "pass",
+      "expected": "frame cadence:",
+      "file": "scripts/verify_video.py",
+      "goal": "24fps 1/1000 PTS [0, 41, 84, 125]",
+      "lines": "90-101",
+      "ok": false
+    },
+    "video.missing": {
+      "actual": "frame cadence: frame 1 has no usable presentation timestamp",
+      "expected": "timestamp",
+      "file": "scripts/verify_video.py",
+      "goal": "PTS [0, None]",
+      "lines": "71-102",
+      "ok": true
+    },
+    "video.mute": {
+      "actual": "audio: expected absent, got present",
+      "expected": "audio:",
+      "file": "scripts/verify_video.py",
+      "goal": "要求无声却有轨",
+      "lines": "147-156",
+      "ok": true
+    },
+    "video.mux": {
+      "actual": "pass",
+      "expected": "pass",
+      "file": "scripts/verify_video.py",
+      "goal": "有声分轨",
+      "lines": "128-156",
+      "ok": true
+    },
+    "video.nan": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "拒绝 nan",
+      "lines": "12-19",
+      "ok": true
+    },
+    "video.negative": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "拒绝 -1",
+      "lines": "12-19",
+      "ok": true
+    },
+    "video.noduration": {
+      "actual": [
+        "video duration: not reported by ffprobe"
+      ],
+      "expected": [
+        "video duration: not reported by ffprobe"
+      ],
+      "file": "scripts/verify_video.py",
+      "goal": "noduration",
+      "lines": "117-169",
+      "ok": true
+    },
+    "video.nofps": {
+      "actual": "verify_video.py: error: --cfr requires the target --fps",
+      "expected": "error: --cfr",
+      "file": "scripts/verify_video.py",
+      "goal": "--cfr",
+      "lines": "210-215",
+      "ok": true
+    },
+    "video.offset": {
+      "actual": null,
+      "expected": null,
+      "file": "scripts/verify_video.py",
+      "goal": "PTS [501, 542, 584, 626]",
+      "lines": "71-102",
+      "ok": true
+    },
+    "video.one": {
+      "actual": "frame cadence: at least two decoded frames are needed",
+      "expected": "at least two",
+      "file": "scripts/verify_video.py",
+      "goal": "PTS [0]",
+      "lines": "71-102",
+      "ok": true
+    },
+    "video.orphan": {
+      "actual": "verify_video.py: error: --duration-tolerance requires --duration or --video-duration",
+      "expected": "error: --duration-tolerance",
+      "file": "scripts/verify_video.py",
+      "goal": "--duration-tolerance 0.1",
+      "lines": "210-215",
+      "ok": true
+    },
+    "video.pair.one": {
+      "actual": "pass",
+      "expected": "pass",
+      "file": "scripts/verify_video.py",
+      "goal": "同规格对照片 one",
+      "lines": "173-189",
+      "ok": true
+    },
+    "video.pair.two": {
+      "actual": "pass",
+      "expected": "pass",
+      "file": "scripts/verify_video.py",
+      "goal": "同规格对照片 two",
+      "lines": "173-189",
+      "ok": true
+    },
+    "video.path": {
+      "actual": "a local video file is required",
+      "expected": "local video",
+      "file": "scripts/verify_video.py",
+      "goal": "缺文件",
+      "lines": "109-110",
+      "ok": true
+    },
+    "video.pixel": {
+      "actual": "pixel format: expected rgba, got yuv420p",
+      "expected": "pixel format:",
+      "file": "scripts/verify_video.py",
+      "goal": "--pixel-format rgba",
+      "lines": "147-156",
+      "ok": true
+    },
+    "video.ratio": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "拒绝 1/0",
+      "lines": "22-29",
+      "ok": true
+    },
+    "video.rational": {
+      "actual": "30000/1001",
+      "expected": "30000/1001",
+      "file": "scripts/verify_video.py",
+      "goal": "保留有理数",
+      "lines": "22-29",
+      "ok": true
+    },
+    "video.reverse": {
+      "actual": "frame cadence: frame 2 is at tick 41, expected 83..84 after frame 0",
+      "expected": "frame 2",
+      "file": "scripts/verify_video.py",
+      "goal": "PTS [0, 42, 41]",
+      "lines": "71-102",
+      "ok": true
+    },
+    "video.rounding": {
+      "actual": null,
+      "expected": null,
+      "file": "scripts/verify_video.py",
+      "goal": "PTS [0, 42, 83, 125]",
+      "lines": "71-102",
+      "ok": true
+    },
+    "video.select": {
+      "actual": [],
+      "expected": [],
+      "file": "scripts/verify_video.py",
+      "goal": "select",
+      "lines": "117-169",
+      "ok": true
+    },
+    "video.shape": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "拒绝 96",
+      "lines": "32-39",
+      "ok": true
+    },
+    "video.short": {
+      "actual": "video duration: expected 1±0.0416667s, got 0.5",
+      "expected": "video duration:",
+      "file": "scripts/verify_video.py",
+      "goal": "容器掩盖短画",
+      "lines": "158-171",
+      "ok": true
+    },
+    "video.size": {
+      "actual": "size: expected (64, 96), got (96, 64)",
+      "expected": "size:",
+      "file": "scripts/verify_video.py",
+      "goal": "--size 64x96",
+      "lines": "147-156",
+      "ok": true
+    },
+    "video.sound": {
+      "actual": "audio: expected present, got absent",
+      "expected": "audio:",
+      "file": "scripts/verify_video.py",
+      "goal": "--audio present",
+      "lines": "147-156",
+      "ok": true
+    },
+    "video.strict": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "工具失败可诊断 bad",
+      "lines": "42-52",
+      "ok": true
+    },
+    "video.tail": {
+      "actual": "frame cadence: final frame has a duration of 50 ticks, expected 125/3",
+      "expected": "final frame",
+      "file": "scripts/verify_video.py",
+      "goal": "PTS [0, 42]",
+      "lines": "71-102",
+      "ok": true
+    },
+    "video.timebase": {
+      "actual": "frame cadence: video stream time base is unavailable",
+      "expected": "unavailable",
+      "file": "scripts/verify_video.py",
+      "goal": "PTS [0, 42]",
+      "lines": "71-102",
+      "ok": true
+    },
+    "video.tolerance": {
+      "actual": "pass",
+      "expected": "pass",
+      "file": "scripts/verify_video.py",
+      "goal": "--duration 2.1 --duration-tolerance 0.1",
+      "lines": "158-171",
+      "ok": true
+    },
+    "video.tool": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "工具失败可诊断 PATH",
+      "lines": "42-52",
+      "ok": true
+    },
+    "video.track": {
+      "actual": "video duration: expected 1.9±0.0416667s, got 2.0",
+      "expected": "video duration:",
+      "file": "scripts/verify_video.py",
+      "goal": "--video-duration 1.9",
+      "lines": "158-171",
+      "ok": true
+    },
+    "video.unknown": {
+      "actual": null,
+      "expected": null,
+      "file": "scripts/verify_video.py",
+      "goal": "缺时长不伪造",
+      "lines": "55-59",
+      "ok": true
+    },
+    "video.unparsable": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "拒绝 a",
+      "lines": "12-19",
+      "ok": true
+    },
+    "video.valid": {
+      "actual": "pass",
+      "expected": "pass",
+      "file": "scripts/verify_video.py",
+      "goal": "无声完整规格",
+      "lines": "105-192",
+      "ok": true
+    },
+    "video.width": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "拒绝 0x64",
+      "lines": "32-39",
+      "ok": true
+    },
+    "video.zero": {
+      "actual": true,
+      "expected": true,
+      "file": "scripts/verify_video.py",
+      "goal": "拒绝 0",
+      "lines": "22-29",
+      "ok": true
+    }
+  },
+  "commit": "4a75e9e54598bf1695ddf3b18be27635271b6a04",
+  "review": "NOT_RUN",
+  "review_ids": [
+    "core.absent",
+    "core.compose",
+    "core.defaults",
+    "core.delivery",
+    "core.dual",
+    "core.dynamic",
+    "core.export",
+    "core.extract",
+    "core.handoff",
+    "core.honesty",
+    "core.intent",
+    "core.load",
+    "core.medium",
+    "core.motion",
+    "core.movie",
+    "core.origin",
+    "core.physics",
+    "core.product",
+    "core.rebuild",
+    "core.reuse",
+    "core.reversible",
+    "core.scope",
+    "core.slice",
+    "core.source",
+    "core.still",
+    "core.stop",
+    "core.text",
+    "core.transfer",
+    "core.web",
+    "frame.bound",
+    "frame.command",
+    "frame.count",
+    "frame.discrete",
+    "frame.duplicate",
+    "frame.gaps",
+    "frame.gpu",
+    "frame.native",
+    "frame.onset",
+    "frame.pixel",
+    "frame.rate",
+    "frame.ready",
+    "frame.restore",
+    "frame.sample",
+    "frame.seam",
+    "frame.seed",
+    "frame.step",
+    "frame.tail",
+    "frame.tracks",
+    "frame.verify",
+    "impl.clock",
+    "impl.compare",
+    "impl.encoder",
+    "impl.event",
+    "impl.fixed",
+    "impl.html",
+    "impl.in",
+    "impl.input",
+    "impl.local",
+    "impl.match",
+    "impl.offline",
+    "impl.offset",
+    "impl.out",
+    "impl.seek",
+    "impl.select",
+    "impl.visibility",
+    "impl.waapi",
+    "impl.wait",
+    "review.assets",
+    "review.claim",
+    "review.conflict",
+    "review.controls",
+    "review.index",
+    "review.loss",
+    "review.neighbor",
+    "review.play",
+    "review.priority",
+    "review.probe",
+    "review.read",
+    "review.repair",
+    "review.scope",
+    "review.visibility",
+    "shot.accent",
+    "shot.async",
+    "shot.camera",
+    "shot.cancel",
+    "shot.cause",
+    "shot.commit",
+    "shot.consistency",
+    "shot.craft",
+    "shot.direction",
+    "shot.exit",
+    "shot.focus",
+    "shot.form",
+    "shot.hold",
+    "shot.identity",
+    "shot.keyword",
+    "shot.layout",
+    "shot.local",
+    "shot.order",
+    "shot.reduce",
+    "shot.reset",
+    "shot.rule",
+    "shot.scale",
+    "shot.sub",
+    "shot.tie",
+    "shot.weight",
+    "space.axis",
+    "space.depth",
+    "space.gap",
+    "space.light",
+    "space.occlusion",
+    "space.parent",
+    "space.pivot",
+    "space.touch",
+    "space.turn",
+    "space.units",
+    "tech.alias",
+    "tech.alpha",
+    "tech.backend",
+    "tech.bound",
+    "tech.budget",
+    "tech.channel",
+    "tech.choose",
+    "tech.contact",
+    "tech.depth",
+    "tech.endpoint",
+    "tech.existing",
+    "tech.finish",
+    "tech.flat",
+    "tech.format",
+    "tech.frame",
+    "tech.gain",
+    "tech.hdr",
+    "tech.layers",
+    "tech.merge",
+    "tech.mesh",
+    "tech.method",
+    "tech.music",
+    "tech.mute",
+    "tech.owner",
+    "tech.player",
+    "tech.rest",
+    "tech.schedule",
+    "tech.shape",
+    "tech.silent",
+    "tech.speech",
+    "tech.speed",
+    "tech.stack",
+    "tech.truth",
+    "tech.uv",
+    "ui.prompt",
+    "ui.summary",
+    "ui.title"
+  ],
+  "source": "4d5fa891493306e85740cbd578c6faea2a87a44d8c1cb9c65fe35b4a030b44bc"
+}

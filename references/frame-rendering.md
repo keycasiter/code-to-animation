@@ -33,11 +33,11 @@ ffmpeg -framerate 30 -start_number 0 -i 'frames/%06d.png' -an \
 
 ## 验收实际文件
 
-从技能目录调用 [verify_video.py](../scripts/verify_video.py)，或把脚本路径写成绝对路径，从项目目录调用。以下示例要求音画时长一致，其他项目按约定分别指定。
+从技能目录调用 [verify_video.py](../scripts/verify_video.py)，或把脚本路径写成绝对路径，从项目目录调用。下例沿用无声出口，尺寸和时长需换成项目约定。有声文件改用 `--audio present` 并分别指定轨道与容器时长。
 
 ```bash
 python3 scripts/verify_video.py output.mp4 --size 1920x1080 --fps 30 \
-  --duration 12 --video-duration 12 --frames 360 --cfr --audio present --decode
+  --duration 12 --video-duration 12 --frames 360 --cfr --audio absent --decode
 ```
 
 - `--duration` 校验媒体总时长，优先使用容器报告的值。`--video-duration` 校验视频轨报告的时长。格式未报告视频轨时长时，脚本会提示缺值，此时从解码帧的最后显示时间戳与帧时长核查视频实际尾部。
@@ -46,7 +46,7 @@ python3 scripts/verify_video.py output.mp4 --size 1920x1080 --fps 30 \
 | --- | --- |
 | `--fps` | 容器或流报告的平均帧率。分数规格用原值，比如 `30000/1001`。 |
 | `--frames` | 选中视频轨的实际解码帧数。 |
-| `--cfr` | 按 `--fps` 逐帧比对 PTS 与从首帧起算的固定网格，容许时基取整。报告第一个偏离的帧，末帧时长有值时也检查。特意导出 VFR 时省略此项。 |
+| `--cfr` | 按 `--fps` 逐帧比对 PTS 与从首帧起算的固定网格，同时核对相邻间隔，两者均容许时基取整。报告第一个偏离的帧，末帧时长有值时也检查。特意导出 VFR 时省略此项。 |
 | `--decode` | 用 FFmpeg 检查选中视频轨和各音轨能否全量解码。 |
 
 有 `--frames` 或 `--cfr` 时会额外读取视频帧，适用于最终验收或定位短段。PTS 与总帧数都符合时，画面仍可能连续重复；跨过动作或切点看相邻帧。

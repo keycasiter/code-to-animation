@@ -1,0 +1,14 @@
+{
+  "SKILL.md": "49f864f72f773dd74a3d3f3555f9daf965c660d08b56f4aeabf470ba3740ad85",
+  "agents/openai.yaml": "9b819b11bcc9e84251e9a87d8fae3420caeef608f40f314860b3eb7827c3c7b9",
+  "assets/frame-clock.mjs": "2887ea862084068e19bed24feb1d09e88a58376096558ea5fa12bc649e2d3361",
+  "references/anti-slop.md": "5d42d61261840c11e24455ecacfc4d156549d0db1fb1661c4856d3b12f652f66",
+  "references/finished-review.md": "dd128f98c39215371c52d0fb249b79e8eef8c0b4f1f612b4ed46550917c4ddb8",
+  "references/frame-rendering.md": "a48acaf462776e1f0fc3db5b1a3abbe4e76d9a0e19e319916200db8d60852f1f",
+  "references/implementation-patterns.md": "a932bd57fec5607b7cb9ca034c9a06923c71c7ea0d1094790c50b270e47a787b",
+  "references/production-techniques.md": "fde23a0c0fb1bca925aa7cf674cf19d217906c37ac5ff6346e77d78dc2e6b258",
+  "references/shot-design.md": "d88dca30a4314ae640c5a5fd7ff7bebb9bf9f4b4104b7f587722c579b67c18e6",
+  "references/spatial-motion.md": "1317cb49688cbe51ef48ab0e690ef6d8894c3dcd9ea9465ef82dedc05b259f9f",
+  "scripts/motion_review.py": "9646ab04e9eeabca35018df5c44871b57bef3d1cb1618e5fed8f26ee724880f5",
+  "scripts/verify_video.py": "a414586e6bb48688a2bc38d901db96bdc5570818f0528e79ca65c9ab5d74d961"
+}

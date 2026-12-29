@@ -78,6 +78,7 @@ def cadence_error(frames, fps, time_base):
     if ticks_per_frame < 1:
         return "frame cadence: video time base is too coarse for the requested fps"
 
+    min_step, max_step = math.floor(ticks_per_frame), math.ceil(ticks_per_frame)
     start = previous = None
     for index, frame in enumerate(frames):
         try:
@@ -90,14 +91,17 @@ def cadence_error(frames, fps, time_base):
             ideal = index * ticks_per_frame
             delta = pts - start
             minimum, maximum = math.floor(ideal), math.ceil(ideal)
-            if pts <= previous or not minimum <= delta <= maximum:
+            step = pts - previous
+            if not min_step <= step <= max_step:
+                return f"frame cadence: frame {index} follows after {step} ticks, expected {min_step}..{max_step}"
+            if not minimum <= delta <= maximum:
                 expectation = f"{minimum}..{maximum}" if minimum != maximum else str(minimum)
                 return f"frame cadence: frame {index} is at tick {delta}, expected {expectation} after frame 0"
         previous = pts
 
     last_duration = frames[-1].get("duration") or frames[-1].get("pkt_duration")
     if last_duration not in (None, 0, "0", "N/A"):
-        if not math.floor(ticks_per_frame) <= int(last_duration) <= math.ceil(ticks_per_frame):
+        if not min_step <= int(last_duration) <= max_step:
             return f"frame cadence: final frame has a duration of {last_duration} ticks, expected {ticks_per_frame}"
     return None
 

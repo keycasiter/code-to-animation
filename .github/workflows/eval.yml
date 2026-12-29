@@ -1,0 +1,32 @@
+name: Skill machine checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  machine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-yaml
+          node --version
+      - name: Test evaluation rules
+        run: /usr/bin/python3 -B -m unittest discover -s eval
+      - name: Check package and encoded fixtures
+        run: /usr/bin/python3 -B eval/run.py auto --out "$RUNNER_TEMP/auto.json"
+      - name: Record machine results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: machine-checks
+          path: ${{ runner.temp }}/auto.json
+          if-no-files-found: warn
