@@ -40,7 +40,7 @@
 
 ## 运行
 
-Python 3.10+、PyYAML 6、Node 18+、FFmpeg 与 ffprobe 6+，FFmpeg 需支持 libx264 和 AAC。只在隔离目录运行可信代码。默认不调用模型、不上传作品。报告路径使用新文件。示例从仓库根运行，BASE 指向修改前的独立可信检出目录。
+Python 3.10+、PyYAML 6、Pillow 9.2+、Node 18+、FFmpeg 与 ffprobe 6+，FFmpeg 需支持 libx264 和 AAC。只在隔离目录运行可信代码。默认不调用模型、不上传作品。报告路径使用新文件。示例从仓库根运行，BASE 指向修改前的独立可信检出目录。
 
 ```bash
 work=$(mktemp -d)
@@ -55,7 +55,7 @@ python3 -B eval/run.py full --base "$BASE" --evidence "$work/pair" --out "$work/
 | 命令 | 作用 |
 |---|---|
 | auto | 检查生产文件清单、正文行归属、测试 ID 与可执行断言。可加 --target 指向待测技能，--base 用同一套机器测试重跑旧版。review 保持 NOT_RUN。 |
-| prepare | 生成 briefs.json、base.json、candidate.json 空表。每版 23 题 × 3 次。只向执行者发单题和必要素材，边界和保留集另拟等价输入。 |
+| prepare | 生成 briefs.json、base.json、candidate.json 空表。每版 25 题 × 3 次。只向执行者发单题和必要素材，边界和保留集另拟等价输入。 |
 | hash | 用 `python3 -B eval/run.py hash --evidence 文件` 取得文件 SHA-256。 |
 | full | 重新运行两版机器测试并检查配对证据。只有 release 为 true 可作为完整通过。退出 0 为所选模式成功，1 为未达标，2 为配置或运行阻断。 |
 
@@ -77,6 +77,12 @@ python3 -B eval/run.py full --base "$BASE" --evidence "$work/pair" --out "$work/
 scan 使用 fixtures.py 导出的两个 48 帧片段。主段 [0,12)、[12,24)、[24,36)、[36,48) 标相同 enter，第一段 starts 为 [0,2,4,6]，不给 sfx。要求首段可静读且第 24 帧信号只留右侧。分别核对时间线、实际解码和正常播放。动作检测工具可替换为同等取证方法。
 
 新增评分关注条件保留、内容专属动作、跨镜头身份、可打断性和证据边界。旧版没有新脚本时，对应自动项记缺失，旧版 Agent 仍可凭其他工具和实际证据取得行为分。样例和仓库索引仅供维护。
+
+### 制作组件复测
+
+- layout 提供三次贝塞尔四个控制点和按路程计算的百分数。同输入只改变标签位置策略，比较逐帧框与成片，记录重叠、越界和切换时的可见变化。矩形、速度峰和颜色峰仅作定位。
+- transient 用无音乐、黑白切换的单脉冲短段校准检测器。正式题使用可见接触的实际动作。先确认哪帧接触，再按时间戳复核偏移，独立试听。无声或没有有效起音的样例不得记为同步。
+- 有 Blender 的环境另跑 `blender -b --factory-startup --python-exit-code 1 --python eval/studio_smoke.py -- "$work/studio"`。仅用于独立后台进程，核对三个机位、焦距、纹理锚定与光照。auto 只检查三维参数错误分支，不能替代真实渲染。
 
 ## 方法参考
 

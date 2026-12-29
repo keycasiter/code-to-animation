@@ -21,6 +21,7 @@ FILES = {
     **{
         k: f"references/{v}.md"
         for k, v in dict(
+            kit="toolkit",
             craft="anti-slop",
             tech="production-techniques",
             shot="shot-design",
@@ -33,6 +34,7 @@ FILES = {
 }
 TRIALS = ("normal", "boundary", "holdout")
 CREATIVE = {
+    "layout",
     "edit",
     "grid",
     "space",
@@ -51,6 +53,9 @@ SUITE = [
     "probes.py",
     "clock.mjs",
     "motion_checks.py",
+    "response_checks.mjs",
+    "toolkit_checks.py",
+    "studio_smoke.py",
     "fixtures.py",
     "cases.tsv",
     "rubric.tsv",

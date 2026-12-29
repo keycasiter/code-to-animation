@@ -72,7 +72,7 @@ def patterns(shots, frames):
     return flags
 
 
-def inspect(path, still, threshold):
+def inspect(path, still, threshold, color=False):
     if not path.is_file():
         raise ValueError("a local video file is required")
     cmd = [
@@ -86,13 +86,21 @@ def inspect(path, still, threshold):
         "-map",
         "0:V:0",
         "-vf",
-        "scale=64:36:flags=area,format=gray",
+        "scale=64:36:flags=area,format=" + ("rgb24" if color else "gray"),
         "-fps_mode",
         "passthrough",
         "-f",
         "rawvideo",
         "pipe:1",
     ]
+    block = 64 * 36 * (3 if color else 1)
+
+    def differences(a, b):
+        diff = [abs(x - y) for x, y in zip(a, b)]
+        if color:
+            return list(map(max, diff[::3], diff[1::3], diff[2::3]))
+        return diff
+
     n = start = 0
     prev = anchor = None
     peaks = []
@@ -101,15 +109,15 @@ def inspect(path, still, threshold):
         tempfile.TemporaryFile() as log,
         subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=log) as proc,
     ):
-        while frame := proc.stdout.read(64 * 36):
-            if len(frame) != 64 * 36:
+        while frame := proc.stdout.read(block):
+            if len(frame) != block:
                 raise ValueError("incomplete decoded frame")
             if prev is not None:
-                diffs = [abs(x - y) for x, y in zip(frame, prev)]
+                diffs = differences(frame, prev)
                 delta = sum(diffs) / len(frame)
                 # A small moving subject may cover only a fraction of the thumbnail.
                 local = sum(sorted(diffs)[-24:]) / 24
-                drift = sum(abs(x - y) for x, y in zip(frame, anchor)) / len(frame)
+                drift = sum(differences(frame, anchor)) / len(diffs)
                 if (
                     delta > threshold
                     or local > 16 * threshold
@@ -136,6 +144,7 @@ def inspect(path, still, threshold):
     return dict(
         status="review_only",
         frames=n,
+        channels="rgb-max" if color else "gray",
         holds=holds,
         threshold=threshold,
         still=still,
@@ -161,13 +170,16 @@ def main():
         "--threshold",
         type=float,
         default=0.6,
-        help="mean absolute luma change, 0 to 255",
+        help="mean absolute luma or max-channel change, 0 to 255",
+    )
+    cli.add_argument(
+        "--color", action="store_true", help="use max RGB difference per pixel"
     )
     args = cli.parse_args()
     if args.still < 2 or not 0 <= args.threshold < 255:
         cli.error("expected --still >= 2 and 0 <= --threshold < 255")
     try:
-        report = inspect(args.video, args.still, args.threshold)
+        report = inspect(args.video, args.still, args.threshold, args.color)
         report["patterns"] = (
             patterns(json.loads(args.cues.read_text(encoding="utf8")), report["frames"])
             if args.cues

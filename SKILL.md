@@ -20,7 +20,7 @@ description: "用代码制作视频和可交互动画。适用于把创意做成
 ## 需要实现细节时查阅
 
 - **先定位当前瓶颈。** 根据画面来源、状态如何变化和交付出口，从[制作技术参考](references/production-techniques.md)查对应能力。它们可独立使用或组合。
-- **需要把项目接到渲染时钟或导出后端时**，按输入形态选[实现脚手架](references/implementation-patterns.md)，继承使用中的数据、渲染器与合成框架。
+- **需要把项目接到渲染时钟或导出后端时**，按输入形态选[实现脚手架](references/implementation-patterns.md)，继承使用中的数据、渲染器与合成框架。缺少可运行的运动、布局、三维、音效或编码组件时，按需取用[制作组件与诊断](references/toolkit.md)。
 - **三维的轴、接合点、机位与遮挡**见[三维场景与镜头](references/spatial-motion.md)。历史依赖或多轨重放见[逐帧重绘、模拟与导出](references/frame-rendering.md)。
 
 ## 从意图到成品

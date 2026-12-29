@@ -17,7 +17,7 @@ jobs:
       - name: Install test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg python3-yaml
+          sudo apt-get install -y ffmpeg python3-yaml python3-pil
           node --version
       - name: Test evaluation rules
         run: /usr/bin/python3 -B -m unittest discover -s eval

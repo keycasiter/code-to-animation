@@ -14,6 +14,7 @@ import tempfile
 import yaml
 from fixtures import build, encode, signal
 from motion_checks import motion_checks
+from toolkit_checks import toolkit_checks
 
 HERE = Path(__file__).resolve().parent
 CLOCK = "assets/frame-clock.mjs"
@@ -389,4 +390,5 @@ def check(root):
                 expected,
             )
         motion_checks(root, d, command, eq)
+        toolkit_checks(root, d, command, eq)
     return results
