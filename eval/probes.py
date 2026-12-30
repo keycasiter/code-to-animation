@@ -80,12 +80,12 @@ def check(root):
     eq(
         "meta.size",
         ENTRY,
-        "1-37",
+        "1-38",
         "入口不超过 500 行",
         len(body.splitlines()) <= 500,
         True,
     )
-    eq("meta.checklist", ENTRY, "35-37", "交付检查项", "- [ ]" in body, True)
+    eq("meta.checklist", ENTRY, "36-38", "交付检查项", "- [ ]" in body, True)
     for n, field in enumerate(
         ("display_name", "short_description", "default_prompt"), 2
     ):
@@ -118,7 +118,7 @@ def check(root):
             eq(
                 "load." + page.stem,
                 ENTRY,
-                "20-31",
+                "20-32",
                 "入口可达 " + name,
                 "](" + name + ")" in body,
                 True,

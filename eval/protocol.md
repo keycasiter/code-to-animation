@@ -55,7 +55,7 @@ python3 -B eval/run.py full --base "$BASE" --evidence "$work/pair" --out "$work/
 | 命令 | 作用 |
 |---|---|
 | auto | 检查生产文件清单、正文行归属、测试 ID 与可执行断言。可加 --target 指向待测技能，--base 用同一套机器测试重跑旧版。review 保持 NOT_RUN。 |
-| prepare | 生成 briefs.json、base.json、candidate.json 空表。每版 31 题 × 3 次。只向执行者发单题和必要素材，边界和保留集另拟等价输入。 |
+| prepare | 生成 briefs.json、base.json、candidate.json 空表。每版 32 题 × 3 次。只向执行者发单题和必要素材，边界和保留集另拟等价输入。 |
 | hash | 用 `python3 -B eval/run.py hash --evidence 文件` 取得文件 SHA-256。 |
 | scoped | 使用 prepare 的同一份表，运行 `python3 -B eval/run.py scoped --case perception --base "$BASE" --evidence "$work/pair" --out "$work/scoped.json"`。机器项仍全量执行，作品验证指定题的全部三对试次。scoped_ok 只用于专项，release 恒为 false。 |
 | full | 重新运行两版机器测试并检查配对证据。只有 release 为 true 可作为完整通过。退出 0 为所选模式成功，1 为未达标，2 为配置或运行阻断。 |
@@ -119,6 +119,8 @@ python3 -B eval/first_read.py lock fresh/reader-2 "$PAIR/read2.json"
 ### 创意方案与分镜专项复测
 
 proposal 按任务表分三轮，只给当前请求，保存每轮原答和镜头对应关系。先看用户能否直接判断方向，再用展开稿核对意图、镜号或节拍、时间与制作依据。最后一次修改手算时长及相邻切点，新增等待须有等量补偿。只评决策，不计创作偏好票。自然语言或表格均可，不以标题、栏目数或字数代替判断。用 patch、directed 检查局部调整和纯提示词输出是否被强加整套提案，用 style 等实际制作任务检查是否无故等待用户审批。
+
+confirm 按任务表逐轮投放，分开保存聊天正文和制作调用顺序。检查用户能否在首次制作前看到具体方案、判断推荐项并改变方向。修改后重算时段，核对所选预览的交付范围及下一次授权时刻。另测明确免审、局部改动、无声版本和仅提问。未发生的调用不能推断为已执行。只评决策，不计创作偏好票。
 
 ### 创意决策与返修专项复测
 

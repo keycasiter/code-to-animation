@@ -24,6 +24,9 @@ class StyleCoverage(unittest.TestCase):
                     "core.proposal", "plan.concept", "plan.storyboard",
                     "plan.continuity", "plan.review",
                 },
+                "confirm": {
+                    "core.confirm", "plan.visible", "plan.reply", "shot.preview_scope",
+                },
                 "patch": {"plan.adapt"},
             }
             cases, _, _ = run.catalog()
