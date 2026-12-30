@@ -24,6 +24,7 @@ FILES = {
         for k, v in dict(
             kit="toolkit",
             cast="production-guide",
+            workflow="workflow",
             craft="anti-slop",
             tech="production-techniques",
             shot="shot-design",
@@ -39,6 +40,7 @@ FILES = {
 TRIALS = ("normal", "boundary", "holdout")
 FIRST_READ = {"shot.first", "direction.cause"}
 CREATIVE = {
+    "handoff",
     "performance",
     "mechanism",
     "style",
@@ -72,6 +74,8 @@ SUITE = [
     "toolkit_checks.py",
     "perception_checks.py",
     "production_checks.py",
+    "workflow_checks.py",
+    "dynamics_smoke.py",
     "studio_smoke.py",
     "cast_smoke.py",
     "fixtures.py",
