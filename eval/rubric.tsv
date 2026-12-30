@@ -310,3 +310,5 @@ ensemble.visibility	40	crossing	主体与手部蒙版	遮挡后能认出人物�
 ensemble.owner	41	crossing	手与物件的实际接触	共同持有后物件跟随收件者	提前换手或悬空	未提示归属时可正确复述
 review.pairdiff	30-32	perception	配准参考片和交付片	定位变化并复查相邻帧	零基帧错位或把差异断言为视觉缺陷	换素材重编码后量化误报和漏报
 ensemble.settle	44-45	handoff	松指前后与接收者手腕	卸力、回稳与独持轨迹连贯	道具冻结、倒退或握点脱开	交换接收方向与节拍
+ensemble.jump	48-49	crossing	腾空至落地逐帧足点	触地后足底随台面、膝髋缓冲	抛物线急停、穿透或假支撑	反向及移动台面仍能落稳
+ensemble.trigger	50	crossing	运动触发结果与切镜	接触与传导有可见因果	触面前响应或切点重触发	乱序重绘与移动切点复验

@@ -129,3 +129,71 @@ def settle(frame, release, low, recovered, join, offset):
         u = min(1, (frame - recovered) / (join - recovered))
         reach = 1 - u * u * (3 - 2 * u)
     return dx * reach, dy * down
+
+
+def leap(frame, times, start, end, height, rise, bend, offset=(0, 0)):
+    """Side-on two-foot jump. Return (hip xy, sole midpoint xy, planted).
+
+    Positive y points down. The target is specified at contact. Offset is its
+    net translation since contact. Times: prepare, crouch, lift, hit, low, rest.
+    Stance and ballistic segments meet at the same hip velocity for fixed floors.
+    """
+    if (
+        len(times) != 6
+        or not all(map(isfinite, (*times, frame, height, rise, bend)))
+        or any(a >= b for a, b in zip(times, times[1:]))
+        or not 0 < bend < height
+    ):
+        raise ValueError("ordered phases and positive stance above crouch required")
+    a, b, c, d, e, g = times
+    x0, y0 = point(start)
+    x1, y1 = point(end)
+    ox, oy = point(offset)
+    if 4 * rise <= abs(y1 - y0):
+        raise ValueError("need ascent and descent")
+    flight = d - c
+    # Shift the hips ahead of the toes at lift and brake over the feet at impact.
+    # Bound horizontal displacement for short rigs and long leaps.
+    limit = height * 0.22 * flight / abs(x1 - x0) if x1 != x0 else flight
+    lead = min((c - b) / 2, limit)
+    brake = min((e - d) / 2, limit)
+    vx = (x1 - x0) / (flight + lead + brake)
+    extension = 0.12 * height
+    travel = bend + extension
+
+    def ease(t):
+        return t * t * (3 - 2 * t)
+
+    def push(t, slope):
+        # Zero initial speed, specified terminal speed, no Hermite overshoot.
+        return t**slope if slope > 2 else ease(t) - slope * t * t * (1 - t)
+
+    if frame < c:
+        if frame < b:
+            depth = bend * ease(max(0, (frame - a) / (b - a)))
+            hip = (x0, y0 - height + depth)
+        else:
+            t = (frame - b) / (c - b)
+            speed = (4 * rise + y0 - y1) / flight
+            hip = (
+                x0 + vx * lead * t ** ((c - b) / lead),
+                y0 - height + bend - travel * push(t, speed * (c - b) / travel),
+            )
+        return hip, (x0, y0), True
+    if frame <= d:
+        t = (frame - c) / flight
+        x = x0 + vx * (lead + frame - c)
+        arc = 4 * t * (1 - t)
+        y = y0 + (y1 - y0) * t - rise * arc
+        soles = (x0 + (x1 - x0) * t, y - bend * 0.85 * arc)
+        return (x, y - height - extension), soles, frame == c or frame == d
+    floor = (x1 + ox, y1 + oy)
+    if frame < e:
+        t = (e - frame) / (e - d)
+        speed = (4 * rise + y1 - y0) / flight
+        dx = -vx * brake * t ** ((e - d) / brake)
+        depth = bend - travel * push(t, speed * (e - d) / travel)
+    else:
+        dx = 0
+        depth = bend * ease(max(0, (g - frame) / (g - e)))
+    return (floor[0] + dx, floor[1] - height + depth), floor, True

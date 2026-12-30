@@ -134,3 +134,68 @@ def ensemble_checks(root, eq):
         "屏幕下沉方向不能为负",
         lambda: m.settle(3, 1, 4, 5, 9, (1, -2)),
     )
+
+    times = (8, 20, 25, 49, 54, 72)
+
+    def jump(f, a=(30, 400), b=(270, 400), t=times, off=(0, 0), bend=28):
+        return m.leap(f, t, a, b, 72, 128, bend, off)
+
+    def accel(j):
+        v = [jump(f)[0][j] for f in range(25, 50)]
+        return [c - 2 * b + a for a, b, c in zip(v, v[1:], v[2:])]
+
+    def leap(name, goal, fn):
+        test("leap_" + name, "leap", goal, fn)
+
+    leap("speed", "腾空水平等速", lambda: max(map(abs, accel(0))) < 1e-7)
+    leap(
+        "gravity",
+        "髋落差符合抛物线",
+        lambda: max(abs(d - 8 * 128 / 24**2) for d in accel(1)) < 1e-7,
+    )
+    leap(
+        "plant",
+        "预备时脚掌不移",
+        lambda: all(jump(f)[1:] == ((30, 400), True) for f in range(0, 26)),
+    )
+    leap(
+        "flight",
+        "空中收腿且无假支撑",
+        lambda: all(not jump(f)[2] and jump(f)[1][1] < 400 for f in range(26, 49))
+        and jump(37)[1][1] - jump(37)[0][1] < 72,
+    )
+    leap(
+        "low",
+        "落地后缓冲和站稳",
+        lambda: jump(54)[0][1] == 356 and jump(77)[0] == (270, 328),
+    )
+    leap(
+        "floor",
+        "落地锁定平移台面",
+        lambda: jump(53, off=(-5, 7))[1:] == ((265, 407), True)
+        and jump(20, off=(-5, 7)) == jump(20),
+    )
+    leap(
+        "reverse",
+        "反向落在异高目标",
+        lambda: jump(49, b=(-200, 440))[1:] == ((-200, 440), True)
+        and jump(37, b=(-200, 440))[0][0] < 30,
+    )
+    leap(
+        "seek",
+        "任意次序重算姿态一致",
+        lambda: list(reversed([jump(f) for f in reversed(times)]))
+        == [jump(f) for f in times],
+    )
+    leap(
+        "vertical",
+        "原地纵跳水平不漂",
+        lambda: all(jump(f, b=(30, 400))[0][0] == 30 for f in range(73)),
+    )
+    for key, goal, fn in [
+        ("timing", "拒绝空中零时长", lambda: jump(10, t=(8, 20, 25, 25, 54, 72))),
+        ("reach", "拒绝超过站高的下蹲", lambda: jump(30, bend=76)),
+        ("nan", "拒绝非有限平台位移", lambda: jump(30, off=(float("nan"), 2))),
+        ("ledge", "拒绝无上升段的落差", lambda: jump(32, b=(30, 1000))),
+    ]:
+        reject("leap_" + key, "leap", goal, fn)
