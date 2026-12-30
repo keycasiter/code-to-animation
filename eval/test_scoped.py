@@ -9,6 +9,27 @@ from unittest.mock import patch
 import run
 
 
+class StyleCoverage(unittest.TestCase):
+    def test_prepare_style_pairs(self):
+        with TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "pair"
+            cli = ["run.py", "prepare", "--base", str(run.HERE.parent), "--out", str(dest)]
+            with patch("sys.argv", cli), redirect_stdout(io.StringIO()):
+                self.assertEqual(run.main(), 0)
+            self.assertIn("style", run.read(dest / "briefs.json"))
+            for side in ("base", "candidate"):
+                runs = run.read(dest / (side + ".json"))["runs"]
+                for trial in run.TRIALS:
+                    reviews = runs["style." + trial]["reviews"]
+                    self.assertEqual(len(reviews), 2)
+                    for review in reviews:
+                        self.assertTrue(
+                            {"shot.style_transfer", "shot.layer_scope"} <= review["scores"].keys()
+                        )
+                        if side == "candidate":
+                            self.assertIn("preference", review)
+
+
 class ScopeCLI(unittest.TestCase):
     def simulate(self, ok, args):
         with TemporaryDirectory() as tmp:
