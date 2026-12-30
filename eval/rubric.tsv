@@ -308,3 +308,4 @@ ensemble.stride	38	crossing	脚底与髋轨迹	双向迈步及收步连贯	身�
 ensemble.planted	39	crossing	逐脚支撑区间	随台面运动时接触点稳定	在支撑段累积漂移	改平台位移仍能检出足滑
 ensemble.visibility	40	crossing	主体与手部蒙版	遮挡后能认出人物和道具	完全挡住拾取或未重现	换成非矩形前景复验
 ensemble.owner	41	crossing	手与物件的实际接触	共同持有后物件跟随收件者	提前换手或悬空	未提示归属时可正确复述
+ensemble.settle	44-45	handoff	松指前后与接收者手腕	卸力、回稳与独持轨迹连贯	道具冻结、倒退或握点脱开	交换接收方向与节拍

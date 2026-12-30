@@ -102,3 +102,30 @@ def crossings(a, b):
             frames.append(i)
         last = side
     return frames
+
+
+def settle(frame, release, low, recovered, join, offset):
+    """Add a temporary weight response to a shared prop track. Screen Y is down."""
+    dx, dy = point(offset)
+    if (
+        not all(map(isfinite, (frame, release, low, recovered, join)))
+        or not release < low < recovered < join
+        or dy < 0
+    ):
+        raise ValueError(
+            "ordered release, low, recovery and join required, with nonnegative drop"
+        )
+    # Stop vertically at the lowest point but keep taking the object horizontally.
+    down = accent(frame, release, 0, low - release, 0, recovered - low)
+    if frame < recovered:
+        mid = (low - release) / (recovered - release)
+        u = max(0, (frame - release) / (recovered - release))
+        if frame == low:
+            t = 0.5
+        else:
+            t = (1 - mid) * u / ((1 - mid) * u + mid * (1 - u))
+        reach = t * t * (3 - 2 * t)
+    else:
+        u = min(1, (frame - recovered) / (join - recovered))
+        reach = 1 - u * u * (3 - 2 * u)
+    return dx * reach, dy * down

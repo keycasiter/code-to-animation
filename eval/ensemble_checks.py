@@ -102,3 +102,35 @@ def ensemble_checks(root, eq):
         "pass", "crossings", "同侧往返", lambda: m.crossings([1, 2, 1], [3, 2, 3]) == []
     )
     reject("align", "crossings", "检查全片长度", lambda: m.crossings([1], [2, 3]))
+
+    def settle(f):
+        return m.settle(f, 10, 15, 23, 36, (12, 8))
+
+    test("load_rest", "settle", "释放前无响应", lambda: settle(9) == (0, 0))
+    test("load_down", "settle", "最大承重退让", lambda: settle(15) == (6, 8))
+    test("load_recover", "settle", "回稳后的水平接手", lambda: settle(23) == (12, 0))
+    test("load_end", "settle", "最终与原轨迹无缝汇合", lambda: settle(37) == (0, 0))
+    test(
+        "load_mirror",
+        "settle",
+        "反向交付",
+        lambda: m.settle(15, 10, 15, 23, 36, (-12, 8)) == (-6, 8),
+    )
+    reject(
+        "load_order",
+        "settle",
+        "时间段必须有序",
+        lambda: m.settle(3, 1, 4, 4, 9, (12, 8)),
+    )
+    reject(
+        "load_float",
+        "settle",
+        "拒绝无穷坐标",
+        lambda: m.settle(3, 1, 4, 5, 9, (float("inf"), 8)),
+    )
+    reject(
+        "load_negative",
+        "settle",
+        "屏幕下沉方向不能为负",
+        lambda: m.settle(3, 1, 4, 5, 9, (1, -2)),
+    )
