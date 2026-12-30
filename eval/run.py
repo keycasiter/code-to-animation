@@ -26,6 +26,7 @@ FILES = {
             cast="production-guide",
             workflow="workflow",
             advanced="advanced",
+            realtime="realtime",
             craft="anti-slop",
             tech="production-techniques",
             shot="shot-design",
@@ -41,6 +42,8 @@ FILES = {
 TRIALS = ("normal", "boundary", "holdout")
 FIRST_READ = {"shot.first", "direction.cause"}
 CREATIVE = {
+    "flight",
+    "post",
     "advanced",
     "handoff",
     "performance",
@@ -78,6 +81,10 @@ SUITE = [
     "production_checks.py",
     "workflow_checks.py",
     "advanced_checks.py",
+    "studio_checks.py",
+    "studio_checks.mjs",
+    "planar_smoke.py",
+    "exchange_smoke.py",
     "mesh_smoke.py",
     "flex_smoke.py",
     "dynamics_smoke.py",

@@ -19,6 +19,7 @@ from perception_checks import perception_checks
 from production_checks import production_checks
 from workflow_checks import workflow_checks
 from advanced_checks import advanced_checks
+from studio_checks import studio_checks
 from sequence_checks import sequence_checks
 
 HERE = Path(__file__).resolve().parent
@@ -434,4 +435,5 @@ def check(root):
         production_checks(root, eq)
         workflow_checks(root, eq)
         advanced_checks(root, eq)
+        studio_checks(root, eq)
     return results

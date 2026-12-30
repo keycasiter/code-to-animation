@@ -280,3 +280,12 @@ advanced.cloth	15	advanced	约束轨迹	锚点固定且布片响应风力	穿透
 advanced.farm	18-19	advanced	任务和回执	收回完整帧序列	混入旧片或重复帧	中断后独立节点复建
 advanced.source	22-23	advanced	实录与事件	保留镜头对应原件	删掉关键事件或换构建	复杂重排仍可追溯
 advanced.light	26-27	advanced	浮点文件和对照图	指定分量正确调整	错误通道或误用显示空间	接收端回读和连续序列复核
+realtime.step	4-5	flight	控制记录	操作改变模拟且可复玩	控制无效或重玩串状态	中断后输入可复验
+realtime.seek	6	flight	帧与事件	倒拨恢复且拒收错版	回放漏事件或错版	改帧率另录后重测
+realtime.camera	7	flight	镜头与构建	镜头可重现并标明输入来源	录制用时冒充设备表现	换场地仍可核验
+realtime.jaw	10	post	语音与下颌	声源绑定开合及声像	静音持续说话	变速和偏移后仍对齐
+realtime.sub	11	post	字幕	可读且无越界	时间冲突或遮挡	换语速后复核
+realtime.edit	12-13	post	交换文件	轨道、入点、空白回读一致	错源或越界	目标端实际导入
+realtime.track	16-17	post	跟踪帧	贴附正确且丢失停用	漂移或穿帮	换视角和遮挡复核
+realtime.survey	20	field	首看页面	观看完成才答题并可离线导出	提前提示答案	换设备实测
+realtime.collect	21	field	收件结果	拒收串版及重复并标识样本来源	测试冒充真人	独立招募和复核

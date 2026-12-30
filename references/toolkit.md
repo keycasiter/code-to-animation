@@ -4,7 +4,7 @@
 
 ## 交互和回放
 
-用 [response.mjs](../assets/response.mjs) 处理有惯性的单值变化。浏览器把写值函数接到已有属性。事件触发时调用 to，组件销毁时调用 dispose。业务确认、焦点和键盘可操作性仍由组件处理。Node 18+ 或现代浏览器可独立求值。
+逐帧记录、倒拨与重玩用 [replay.mjs](../assets/replay.mjs)，见[实机与后期](realtime.md)。用 [response.mjs](../assets/response.mjs) 处理有惯性的单值变化。浏览器把写值函数接到已有属性。事件触发时调用 to，组件销毁时调用 dispose。业务确认、焦点和键盘可操作性仍由组件处理。Node 18+ 或现代浏览器可独立求值。
 
 ```js
 import {animate, delays, response} from "./assets/response.mjs";

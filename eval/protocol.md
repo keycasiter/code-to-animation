@@ -187,3 +187,9 @@ advanced 分开核对转面、模拟、分片、实录溯源和分层合成。�
 独立工厂场景可运行 `blender -b --factory-startup --python-exit-code 1 --python eval/mesh_smoke.py`。按相同贴图尺寸比较物件放大和细分前后的面数、边界和 UV 密度。常规单元测试包含真实 CFR 剪辑、变更原文件、操作与画面被切断三种输入。
 
 运行 `blender -b --factory-startup --python-exit-code 1 --python eval/flex_smoke.py -- "$work/flex"` 检查等体积代理。由 BMesh 独立计算体积与边邻接，回访同角度须一致。三视图只展示局部构形，未验证人体解剖、皮下滑动与碰撞。
+
+## 实机、后期与首看
+
+studio 系列在原有环境中检验回放、声像、剪辑区间、平面边界和答卷。另用 OpenCV、OpenTimelineIO、实际引擎和离线短片做集成验证，记录安装版本、像素偏差、轨道回读与负例。原始控制输入、引擎输出、后期叠加和测试回执分开存档。真人观察和接收软件兼容性各需独立证据。
+
+有 OpenCV 与 NumPy 时执行 `python3 -B eval/planar_smoke.py 新输出目录`，48 帧每角误差须低于 2 像素，失效时拒绝合成。有 OpenTimelineIO 0.18.1 时执行 `python3 -B eval/exchange_smoke.py`，在接收侧只改一轨的源入点，解码核对另一轨和空白段，并拒绝素材超读。
