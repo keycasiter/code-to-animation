@@ -55,7 +55,7 @@ python3 -B eval/run.py full --base "$BASE" --evidence "$work/pair" --out "$work/
 | 命令 | 作用 |
 |---|---|
 | auto | 检查生产文件清单、正文行归属、测试 ID 与可执行断言。可加 --target 指向待测技能，--base 用同一套机器测试重跑旧版。review 保持 NOT_RUN。 |
-| prepare | 生成 briefs.json、base.json、candidate.json 空表。每版 32 题 × 3 次。只向执行者发单题和必要素材，边界和保留集另拟等价输入。 |
+| prepare | 生成 briefs.json、base.json、candidate.json 空表。每版按 cases.tsv 中每题做 3 次。只向执行者发单题和必要素材，边界和保留集另拟等价输入。 |
 | hash | 用 `python3 -B eval/run.py hash --evidence 文件` 取得文件 SHA-256。 |
 | scoped | 使用 prepare 的同一份表，运行 `python3 -B eval/run.py scoped --case perception --base "$BASE" --evidence "$work/pair" --out "$work/scoped.json"`。机器项仍全量执行，作品验证指定题的全部三对试次。scoped_ok 只用于专项，release 恒为 false。 |
 | full | 重新运行两版机器测试并检查配对证据。只有 release 为 true 可作为完整通过。退出 0 为所选模式成功，1 为未达标，2 为配置或运行阻断。 |
@@ -115,6 +115,10 @@ python3 -B eval/first_read.py lock fresh/reader-2 "$PAIR/read2.json"
 修改前在旧版复现失败，先把输入、误判和应有行为固化为测试。修改后对照 auto 的 changed 和 unmapped 逐项重审。新能力增加稳定 ID、具体反例和迁移条件，保持原 ID 语义。审查完才按实际文件摘要逐项更新 scope.json。源行变动同步重定位。baseline.json 保存首版真实观测及 ID 下限，已知失败仍是失败。每次发布保留上次完整报告及对应检出，用同一版规则重新测两侧。评测规则变化时独立审查删除或放宽项，避免用改分代替修复。
 
 仓库的 Skill machine checks 工作流在拉取请求、主分支推送和手动启动时运行自测与 auto。完整评测保留在授权的本地环境，避免上传原始作品。分支保护和正式发布权限由仓库另行配置。full 需要两个生产内容不同的版本，纯评测维护用自测、故障注入和 auto 验证。
+
+### OpenFilm 专项复测
+
+openfilm 使用隔离的新目录和 fixtures.py 的 mix 素材。留存实际服务版本、调用结果、移交包和解码证据。源片用六条色带读取帧号，独立核对角标首亮与音轨起音。无宿主时留空。auto 的本地前置条件测试不启动服务，不替代实测。
 
 ### 创意方案与分镜专项复测
 

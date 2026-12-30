@@ -140,6 +140,35 @@ def check(root):
         os.access(root / VIDEO, os.X_OK),
         True,
     )
+    bridge = "scripts/openfilm_mcp.py"
+    entry = root / bridge
+    if entry.is_file():
+        spec = importlib.util.spec_from_file_location("openfilm_bridge", entry)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            _, params = module.launch(work, "open", {})
+            eq("openfilm.root", bridge, "18-30", "锁定绝对工程目录",
+               params, {"project": str(work.resolve())})
+            for key, tool, data in [
+                ("missing", "film_render", {}),
+                ("redirect", "open", {"project": "another"}),
+                ("shape", "edit_file", []),
+            ]:
+                try:
+                    module.launch(work, tool, data)
+                except ValueError:
+                    refused = True
+                else:
+                    refused = False
+                eq("openfilm." + key, bridge, "18-30", "在启动前拒绝 " + key, refused, True)
+        cfg = dict(enabled=True, transport={"type": "stdio"},
+                   enabled_tools=["film_look", "film_render"], disabled_tools=["film_render"])
+        eq("openfilm.permissions", bridge, "33-40", "保留工具限制",
+           sorted(module.allowed(cfg)), ["film_look"])
+    else:
+        eq("openfilm.root", bridge, "18-30", "锁定绝对工程目录", "missing", "available")
     node = command("node", HERE / "clock.mjs", root / CLOCK)
     if node.returncode:
         raise RuntimeError(node.stderr.decode())
