@@ -301,3 +301,6 @@ ensemble.sweep	5	intercept	原始轨迹	接触时间与画面对齐	高速穿越
 ensemble.bounce	6	intercept	碰撞前后帧	反弹方向与表面一致	穿透后才转向	改法线和移动表面
 ensemble.acting	8	intercept	前后姿态	察觉、回弹和放松依次可辨	提前反应或无确认	改提示时刻可复用
 ensemble.space	9	intercept	位置与遮挡	关键动作可见，换位能追踪	无依据翻转或遮挡	加入遮挡物复核
+ensemble.weight	13-17	intercept	侧面落脚与重心轨迹	脚底支撑和受力变化可辨	双脚漂浮或整体直腿平移	换方向或体重复核
+ensemble.response	19-27	intercept	命中和未命中对照	接触后才有退让	落空仍冲击退让	变更来向和时钟复核
+ensemble.joints	32-34	intercept	独立角色蒙版及仰头段成片	躯干与头颈无意外裂隙	中间帧断开或把独立道具误判为断肢	改变动作幅度后全段复扫
