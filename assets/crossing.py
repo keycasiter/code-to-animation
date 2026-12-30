@@ -1,6 +1,6 @@
 """Side-view blocking. Positive y is down. Coordinates are relative to a translating floor."""
 
-from math import sin, pi, isfinite
+from math import sin, pi, isfinite, ceil
 
 
 def walk(frame, start, stop, x0, x1, steps, lift, half_stance):
@@ -107,3 +107,71 @@ def hidden(ratios, threshold):
     if start is not None:
         spans.append((start, None))
     return spans
+
+
+def sprint(frame, start, stop, x0, x1, steps, lift, half_stance):
+    """Side-on sprint from rest to rest. Output ((hip_x, dy), feet, support).
+
+    Offsets are relative to standing height on a translating floor, y down.
+    Even step counts keep anatomical foot order at the reversed start.
+    """
+    if (
+        type(steps) is not int
+        or steps < 4
+        or steps % 2
+        or not all(map(isfinite, (frame, start, stop, x0, x1, lift, half_stance)))
+        or stop <= start
+        or x0 == x1
+        or lift <= 0
+        or half_stance <= 0
+    ):
+        raise ValueError(
+            "use distinct anchors, positive lift/stance and even steps >= 4"
+        )
+    gap = half_stance if x1 > x0 else -half_stance
+    if frame <= start:
+        return (x0, 0), ((x0 - gap, 0), (x0 + gap, 0)), (True, True)
+    if frame >= stop:
+        return (x1, 0), ((x1 + gap, 0), (x1 - gap, 0)), (True, True)
+
+    phase = (frame - start) * steps / (stop - start)
+
+    def centre(t):
+        # One stride each of uniform acceleration and braking.
+        if t < 1:
+            distance = t * t / 2
+        elif t > steps - 1:
+            distance = steps - 1 - (steps - t) ** 2 / 2
+        else:
+            distance = t - 0.5
+        return x0 + (x1 - x0) * distance / (steps - 1)
+
+    def mark(i):
+        if i <= 0:
+            return x0 + gap if i == 0 else x0 - gap
+        if i >= steps - 1:
+            return x1 + gap if i == steps - 1 else x1 - gap
+        return centre(i + 0.27)
+
+    def sole(i):
+        # Next touchdown for this foot, two strides after its last one.
+        i += 2 * max(0, ceil((phase - i) / 2))
+        if i > steps:
+            return mark(steps - 1), 0
+        release = 0 if i == 1 else i - 2 + 0.55
+        if phase <= release:
+            return mark(i - 2), 0
+        if phase == i:
+            return mark(i), 0
+        t = (phase - release) / (i - release)
+        u = t * t * (3 - 2 * t)
+        return mark(i - 2) * (1 - u) + mark(i) * u, -lift * sin(pi * t) ** 2
+
+    feet = sole(1), sole(2)
+    if phase >= steps - 1:
+        depth = 0.65 * lift * sin(pi * (phase - steps + 1)) ** 2
+    else:
+        # Lower over support, rise during the short flight before touchdown.
+        u = phase % 1
+        depth = lift * (0.25 if u < 0.5 else -0.36) * sin(2 * pi * u) ** 2
+    return (centre(phase), depth), feet, tuple(y == 0 for _, y in feet)
