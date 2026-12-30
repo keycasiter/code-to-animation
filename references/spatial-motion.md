@@ -18,3 +18,30 @@
 | 网页样片好看，离屏导出失去体积和光泽 | 用计划交付的引擎实际导出一帧，核对相机、光照、透明与渲染器配置。 | 修复后端差异；合成器不能忠实复现该引擎时，可渲染分层帧并以共同时间网格合成。 |
 
 运动接触点读取同一个状态或事件。例如镜筒落座事件可同时触发指示灯、声音和解说标记。首轮验证用正常、接触前、接触后、最后四种画面，倒回同一帧时核对关键变换或解码像素。有码率或透明要求时，分别看实际编码成片和用于合成的原始帧。
+
+## 近景、机件与触感
+
+需要拍清具体零件、接触或材质时，按缺口取用 [shot.py](../assets/shot.py) 的纯 Python 函数和 [studio.py](../assets/studio.py) 的 Blender 组件。用工程自己的角色绑定、物理求解器和美术资产。平面图解与纯网页交互无需引入 Blender。
+
+| 要解决的问题 | 实现与复验 |
+| --- | --- |
+| 换到特写后轮廓像占位模型 | 先找出真正承力的接触面、改变轮廓的结构和只影响反光的细节。核对资产来源、使用许可、单位、枢轴与可拆部件。缺少轴对称环件时，用 `studio.turned(collection, name, profile, material, segments=96, bevel=0)`。profile 为绕局部 Z 轴旋转的无自交闭合截面，按顺序给正半径和高度，末尾不重复首点。倒角窄于最薄结构。用侧面剖视核对间隙，标签、灯、活动件分开保留。 |
+| 切近景后失去动作方向 | 先固定作用点，再定焦距和占幅。水平适配时 `shot.distance(width, fraction, focal_mm, sensor_mm=36)` 给出正对镜头的同深度平面的估算距离。更新视图层后用 `studio.framing(scene, camera, {"pin": world_xyz}, margin=.05)` 测实际投影，原点在左下。对比切点前后地面动作轴的 `shot.side(start_xy, end_xy, eye_xy)` 符号。过轴时保留过渡机位或地标；入画还要查遮挡。 |
+| 金属像塑料，光源把轮廓照平 | 有独立 UV 贴图时用 `studio.textured(name, color, roughness=..., metallic=..., normal=...)`。颜色用 sRGB，其他为独立数据图，法线为 OpenGL 切线空间。先检查 UV、通道打包与绿通道方向。无贴图时可用 `studio.brushed(name, linear_rgb, roughness, stretch, depth)`，沿局部变化最快的轴调密度。用 `studio.strip(collection, eye, subject, power, width, height, rgb)` 在曲面做条形反射。固定曝光、模型与机位，依次只换材质、只换灯，看倒角、反射带和暗部是否还分得开。 |
+| 下压像平移，松手没有重量 | 已知行程的弹簧件用 `u = shot.press(t, start, hit, release, hz=4, damping=.58)`，按秒计算，位置为 `rest + u * (stop-rest)`。加速到止挡，保持至松手，再欠阻尼返回。负值表示越过静止点，须留出真实回程余量。上止挡吸收回程冲击时设 `hard_stop=True`，首次回到原位即停。外力决定接触时刻时读取求解事件。 |
+| 所有接触听起来一样 | `dry, body = shot.contact(seed, seconds, resonance, rate=48000, decay=.055)` 分离短促撞击和非谐振动。用可见接触对应的同一事件定位，按材质调整共振频率与衰减秒数。用 `shot.stem(path, samples, [(start_sample, dry, gain, pan)])` 分别输出等长立体声 WAV，pan 为 −1 到 1，合轨复查峰值。保持接触不重复发声；独立 WAV 按原采样率回读。带干声轨的样片按[起音验收](toolkit.md#循环和连续反馈)核对，再和总混音对听。 |
+
+同一事件只定义一次。示例在新目录运行，工程帧号从零开始。可将两条 WAV 在 OpenFilm 的不同轨道从零秒铺入，避免再加一次延迟。已内嵌音效的视频要先去掉重复音轨。
+
+```python
+from fractions import Fraction
+from assets import shot
+
+fps, rate = Fraction(24), 48000
+hit = Fraction(30, fps)
+def position(frame):
+    return shot.press(float(frame / fps), .75, float(hit), 1.75)
+dry, body = shot.contact(17, .36, 430, rate=rate)
+for name, sound, gain in [("strike.wav", dry, .65), ("body.wav", body, .38)]:
+    shot.stem(name, 3 * rate, [(round(hit * rate), sound, gain, 0)], rate=rate)
+```

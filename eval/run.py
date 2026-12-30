@@ -38,6 +38,7 @@ FILES = {
 TRIALS = ("normal", "boundary", "holdout")
 FIRST_READ = {"shot.first", "direction.cause"}
 CREATIVE = {
+    "mechanism",
     "style",
     "direction",
     "perception",

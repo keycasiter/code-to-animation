@@ -53,3 +53,42 @@ for n in (0, 12, 24):
     scene.render.filepath = str(out / f"test-{n}.png")
     bpy.ops.render.render(write_still=True)
 print("studio.camera / studio.surface / studio.lighting OK")
+
+# Use the same local image in two roles, without changing the original image settings.
+from studio import brushed, framing, strip, textured, turned
+
+cam.data.sensor_fit = "HORIZONTAL"
+cam.data.sensor_width = 36
+lens(cam, (0, -5, 0), (0, 0, 0), 50)
+bpy.context.view_layer.update()
+marks = framing(
+    scene, cam, {"centre": (0, 0, 0), "back": (0, -6, 0), "off": (25, 0, 0)}
+)
+assert (
+    marks["centre"]["inside"]
+    and not marks["back"]["inside"]
+    and not marks["off"]["inside"]
+)
+assert abs(marks["centre"]["x"] - 0.5) < 0.001
+light = strip(scene.collection, (1, 1, 3), (0, 0, 0), 100, 0.4, 3)
+assert light.data.shape == "RECTANGLE" and light.data.size_y == 3
+metal = brushed("test", (0.8, 0.35, 0.1))
+ring = turned(
+    scene.collection, "ring", [(0.7, 0), (1, 0), (1, 0.1), (0.7, 0.1)], metal, 64, 0.01
+)
+assert len(ring.data.polygons) == 256
+source = out / "test-0.png"
+mat = textured("UV", source, roughness=source, normal=source)
+maps = {n.label: n.image for n in mat.node_tree.nodes if n.type == "TEX_IMAGE"}
+assert maps["Base Color"].colorspace_settings.name == "sRGB"
+assert (
+    maps["Roughness"].colorspace_settings.name
+    == maps["Normal"].colorspace_settings.name
+    == "Non-Color"
+)
+assert any(
+    n.type == "NORMAL_MAP" and n.outputs[0].is_linked for n in mat.node_tree.nodes
+)
+print(
+    "studio.framing / studio.turned / studio.brushed / studio.strip / studio.textured OK"
+)

@@ -413,3 +413,162 @@ def toolkit_checks(root, d, command, eq):
 
     test("color", 75, "近等亮换色定位", lambda: peaks(color), [12])
     test("still", 75, "静帧无颜色峰", lambda: peaks(fixed), [])
+
+    file = "assets/shot.py"
+    shot = load(file)
+
+    def topology():
+        from collections import Counter
+
+        v, faces = shot.revolve([(1, 0), (1, 1), (0.7, 1), (0.7, 0)], 16)
+        edges = Counter(
+            (a, b) for face in faces for a, b in zip(face, face[1:] + face[:1])
+        )
+        return len(v) == len(faces) == 64 and all(
+            n == edges[b, a] == 1 for (a, b), n in edges.items()
+        )
+
+    test("closed", 7, "闭合旋转件共享接缝，每条边两侧绕序相反", topology)
+    test(
+        "profile",
+        7,
+        "拒绝退化边",
+        lambda: shot.revolve([(1, 0), (1, 0), (1, 1)]),
+        "ValueError",
+    )
+    test(
+        "framefit",
+        37,
+        "焦距翻倍仍保持中心层构图",
+        lambda: shot.distance(2, 0.5, 100) == 2 * shot.distance(2, 0.5, 50),
+    )
+    test(
+        "axis",
+        46,
+        "越轴可被定位",
+        lambda: shot.side((0, 0), (1, 0), (0, 1))
+        == -1 * shot.side((0, 0), (1, 0), (0, -1))
+        != 0,
+    )
+    test(
+        "axis_zero",
+        46,
+        "轴线重合不冒充方向",
+        lambda: shot.side((0, 0), (0, 0), (0, 1)),
+        "ValueError",
+    )
+    test(
+        "key_motion",
+        55,
+        "触底前留隙，停留后复位，不穿过下止点",
+        lambda: shot.press(0.99, 0.4, 1, 1.2)
+        < 1
+        == shot.press(1, 0.4, 1, 1.2)
+        == shot.press(1.1, 0.4, 1, 1.2)
+        and min(shot.press(t / 100, 0.4, 1, 1.2) for t in range(121, 200)) < 0
+        and max(shot.press(t / 100, 0.4, 1, 1.2) for t in range(300)) <= 1
+        and abs(shot.press(3, 0.4, 1, 1.2)) < 0.001,
+    )
+    test(
+        "order", 55, "拒绝倒置触底时刻", lambda: shot.press(0, 1, 0.5, 2), "ValueError"
+    )
+    test(
+        "stems",
+        73,
+        "瞬态与余响同源、可独立混合并可重放",
+        lambda: shot.contact(17, 0.1, 800) == shot.contact(17, 0.1, 800)
+        and len(shot.contact(17, 0.1, 800)[0]) == 4800
+        and shot.contact(17, 0.1, 800)[0] == shot.contact(17, 0.1, 350)[0]
+        and shot.contact(17, 0.1, 800)[1] != shot.contact(17, 0.1, 350)[1],
+    )
+    test(
+        "nyquist",
+        73,
+        "拒绝混叠的共振频率",
+        lambda: shot.contact(17, 0.1, 22000),
+        "ValueError",
+    )
+
+    def stereo():
+        import wave
+        import struct
+
+        dest = d / "pan.wav"
+        shot.stem(dest, 4, [(1, [1], 0.5, -1), (2, [1], 0.5, 1)], rate=44100)
+        with wave.open(str(dest), "rb") as wav:
+            return (
+                wav.getframerate() == 44100
+                and wav.getnchannels() == 2
+                and struct.unpack("<8h", wav.readframes(4))
+                == (0, 0, 16384, 0, 0, 16384, 0, 0)
+            )
+
+    test("pan", 102, "变采样率仍按目标采样点分离左右声道", stereo)
+    test(
+        "tail",
+        102,
+        "拒绝截断尾音",
+        lambda: shot.stem(d / "cut.wav", 2, [(1, [1, 1], 1, 0)]),
+        "ValueError",
+    )
+    test(
+        "stem_clip",
+        102,
+        "拒绝叠加削顶",
+        lambda: shot.stem(d / "hot.wav", 2, [(1, [1], 1, 0)] * 2),
+        "ValueError",
+    )
+    file = "assets/studio.py"
+
+    def studio_test(key, method, line, goal, *args, **kwargs):
+        fn = getattr(studio, method, None)
+        test(
+            key,
+            line,
+            goal,
+            lambda: fn(*args, **kwargs) if fn else "missing",
+            "ValueError",
+        )
+
+    studio_test("strip", "strip", 76, "拒绝退化条灯", None, None, None, 1, 2, 0)
+    studio_test(
+        "brush",
+        "brushed",
+        86,
+        "拒绝无穷纹理尺度",
+        "m",
+        (0.5,) * 3,
+        stretch=(2, 2, math.inf),
+    )
+    studio_test("projection", "framing", 114, "不能用空地标确认入画", None, None, {})
+    studio_test("bevel", "turned", 135, "拒绝负倒角", None, "t", [], None, bevel=-1)
+    studio_test(
+        "maps",
+        "textured",
+        159,
+        "丢失数值图停止建材质",
+        "m",
+        video,
+        normal=d / "lost.png",
+    )
+
+    file = "assets/shot.py"
+
+    def stop():
+        if not hasattr(shot, "press"):
+            return False
+        import inspect
+
+        if "hard_stop" not in inspect.signature(shot.press).parameters:
+            return False
+        samples = [
+            shot.press(i / 100, 0.3, 1, 1.1, hard_stop=True) for i in range(110, 190)
+        ]
+        return (
+            samples[0] == 1
+            and samples[-1] == 0
+            and min(samples) == 0
+            and samples == sorted(samples, reverse=True)
+        )
+
+    test("hard_stop", 55, "有上限位时首次复位后保持在原位", stop)
