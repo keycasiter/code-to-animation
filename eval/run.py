@@ -26,6 +26,7 @@ FILES = {
             craft="anti-slop",
             tech="production-techniques",
             shot="shot-design",
+            plan="creative-plan",
             direction="shot-design",
             space="spatial-motion",
             impl="implementation-patterns",

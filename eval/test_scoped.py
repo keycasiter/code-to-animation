@@ -20,6 +20,11 @@ class StyleCoverage(unittest.TestCase):
             required = {
                 "brief": {"core.brief", "shot.choice", "shot.preview"},
                 "directed": {"shot.fidelity", "shot.prompt", "shot.revise"},
+                "proposal": {
+                    "core.proposal", "plan.concept", "plan.storyboard",
+                    "plan.continuity", "plan.review",
+                },
+                "patch": {"plan.adapt"},
             }
             cases, _, _ = run.catalog()
             for key in required:
