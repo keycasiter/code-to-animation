@@ -262,3 +262,174 @@ def perception_checks(root, folder, eq):
     windows("bad", "拒绝无效观测", lambda w: w([(3, {"a": float("nan")})], {"a": 1}))
     windows("empty", "空序列无证据", lambda w: w([], {"a": 1}))
     windows("threshold", "阈值须为正", lambda w: w([(3, {"a": 1})], {"a": 0}))
+
+    tool = load("visual_checks") if hasattr(tool, "paired_flags") else None
+    black = Image.new("RGB", (100, 80))
+    white = Image.new("RGB", black.size, "white")
+    mid = black.copy()
+    mid.paste("white", (35, 25, 55, 55))
+    edge = black.copy()
+    edge.paste("white", (2, 2, 17, 17))
+    box = (25, 20, 75, 60)
+
+    def flags(frames, rect=box):
+        return tool.paired_flags([(black, x) for x in frames], rect)
+
+    test(
+        "diff_clean",
+        "paired_flags",
+        "一致画面不报警",
+        lambda: not any(flags([black, black, black]).values()),
+    )
+    test(
+        "diff_flash",
+        "paired_flags",
+        "单帧全局闪变不重复记遮挡",
+        lambda: flags([black, white, black]),
+        dict(flash=[1], cover=[], motion=[]),
+    )
+    test(
+        "diff_cover",
+        "paired_flags",
+        "保护区连续差异",
+        lambda: flags([black, mid, mid, black])["cover"],
+        [1, 2],
+    )
+    test(
+        "diff_motion",
+        "paired_flags",
+        "外围变化与静止停留区分",
+        lambda: flags([black, edge, edge, black])["motion"],
+        [1, 3],
+    )
+    test(
+        "diff_size",
+        "paired_flags",
+        "拒绝不同画幅",
+        lambda: flags([edge, edge.resize((25, 25))]),
+        "ValueError",
+    )
+    test(
+        "diff_region",
+        "paired_flags",
+        "拒绝整幅保护区",
+        lambda: flags([black, black], (0, 0, 100, 80)),
+        "ValueError",
+    )
+    test(
+        "diff_mode",
+        "paired_flags",
+        "拒绝不一致通道",
+        lambda: flags([black, edge.convert("L")]),
+        "ValueError",
+    )
+    test("diff_empty", "paired_flags", "拒绝空时序", lambda: flags([]), "ValueError")
+    test(
+        "diff_black",
+        "paired_flags",
+        "暗闪检出",
+        lambda: tool.paired_flags(
+            [(white, white), (white, black), (white, white)], box
+        )["flash"],
+        [1],
+    )
+    test(
+        "diff_run",
+        "paired_flags",
+        "长时间全局替换不算单帧闪变",
+        lambda: flags([black, white, white, black])["flash"],
+        [],
+    )
+
+    test(
+        "diff_short",
+        "paired_flags",
+        "两帧无法判断孤立闪变",
+        lambda: flags([black, black]),
+        "ValueError",
+    )
+
+    def check_shift(origin, variant):
+        return tool.paired_flags(
+            [(origin, origin), (origin, variant), (origin, origin)], box
+        )
+
+    night = black.copy()
+    for x in (5, 65):
+        for y in (4, 50):
+            night.paste("white", (x, y, x + 30, y + 26))
+    empty = dict(flash=[1], cover=[], motion=[])
+    test(
+        "night_shadows",
+        "paired_flags",
+        "暗部截黑后仍检出全屏熄灭",
+        lambda: check_shift(night, black),
+        empty,
+    )
+    test(
+        "night_highlights",
+        "paired_flags",
+        "高光截白后仍检出全屏亮变",
+        lambda: check_shift(night, white),
+        empty,
+    )
+    local = black.copy()
+    local.paste("white", (0, 0, 45, 40))
+    test(
+        "night_corner",
+        "paired_flags",
+        "单角光斑消失不算全屏熄灭",
+        lambda: check_shift(local, black)["flash"],
+        [],
+    )
+    gray = Image.new("RGB", black.size, (128,) * 3)
+    p, q = gray.copy(), gray.copy()
+    p.paste((220,) * 3, (0, 0, 20, 15))
+    q.paste((36,) * 3, (0, 0, 20, 15))
+    test(
+        "night_sign",
+        "paired_flags",
+        "同区域由亮转暗的外围变化",
+        lambda: tool.paired_flags([(gray, i) for i in (gray, p, q, gray)], box)[
+            "motion"
+        ],
+        [1, 2, 3],
+    )
+
+    def compare(label, fps=24, frames=5):
+        target = folder / (label + ".mp4")
+        plates.movie(target, (128, 48), fps, frames, pair())
+        if not hasattr(tool, "paired_video"):
+            return "missing"
+        return tool.paired_video(path, target, (10, 5, 100, 45))
+
+    test(
+        "pair_video",
+        "paired_video",
+        "实片逐帧干净对照",
+        lambda: compare("aligned"),
+        dict(flash=[], cover=[], motion=[]),
+    )
+    test(
+        "pair_rate",
+        "paired_video",
+        "拒绝同帧数异帧率",
+        lambda: compare("speed", 25),
+        "ValueError",
+    )
+    test(
+        "pair_tail",
+        "paired_video",
+        "拒绝帧尾不齐",
+        lambda: compare("short", frames=4),
+        "ValueError",
+    )
+
+    def broken():
+        target = folder / "invalid.mp4"
+        target.write_bytes(path.read_bytes()[:80])
+        if not hasattr(tool, "paired_video"):
+            return "missing"
+        return tool.paired_video(path, target, box)
+
+    test("pair_corrupt", "paired_video", "损坏输入不能判干净", broken, "ValueError")
