@@ -213,3 +213,17 @@ optics 系列覆盖几何、色彩、声场、依赖和修订。用 NumPy、FFmp
 
 从仓库根运行 `python3 -B eval/maturity.py freeze items.json evidence card.json --producer 协调者 --producer 制作者`。items.json 把每个稳定编号映射到仅含 topic 和 target 的对象。evidence 只放匿名材料。分发时只给各自副本、编号目标和 digest，保管方单独保存 card.json。每张 JSON 票包含 packet（digest）、reviewer（唯一代号）、rows（编号到 [星级或null,材料相对路径,定位,理由] 的映射）。空分可用空路径。
 执行 `python3 -B eval/maturity.py collect card.json evidence result.json first.json second.json`。若有 DISPUTED，第三张票只含全部争议项，在命令末尾加入仲裁文件并改用新输出路径。工具校验文件、编号和代号，身份、上下文隔离、意见质量仍需协调者核验。此结果恒为 release=false。
+
+### 每轮独立复验
+
+冻结任务、基线、指标、评分规则、制作预算和上轮参与者清单。本轮用新的随机或唯一轮次号，执行 freeze 时追加 `--round-id <唯一轮次号>`。同一批材料跨轮使用时也必须重新收票。旧档仍可按原命令离线复算。新一轮仅给每名评委一份匿名媒体副本，成片先去掉版本及工程标签并核对解码内容。第一阶段不发带任务的 HTML、目标表、技术记录或旧结论。
+
+| 阶段 | 独立取证 |
+|---|---|
+| 无提示首看 | 两名作品评委各自通过校准后按平衡顺序观察。另两名成熟度评委先看匿名成片。各自写首看记录，协调者立即复制并调用 maturity.receipt(round_id, actor, "none", observation_path, seat) 保存摘要。seat 为分配的 judge 或 reviewer，actor 为真实独立会话标识 |
+| 复核 | 首看封存后才在对应目录追加任务或技术证据及空表。沿用本人本轮的上下文，保留原始观察。分差超过一星时仲裁只拿争议题，不看初评分。若作品票分歧，保留双方意见，不强判胜负 |
+| 汇总 | 按两张作品票、两张成熟度票、必要时最后一张仲裁票的顺序，把票中实际代号传给 maturity.verify_round(round_id, producers, previous, records, observations, seats)。producers 含协调者和制作会话，previous 为历史会话列表。核验成功再分别用 blind.collect 与 maturity.combine 复算。原票、材料、首看记录、轮次和会话清单一同存档 |
+
+核验只检查提供的身份记录和文件一致性。实际创建新上下文、隔离分发、判断证据相关性仍由协调者负责。缺席位、上下文复用或首看记录被改动时不出完整结论。每轮报告单列新增材料、同口径有效分母、待证项、分歧与复测边界。
+
+以 `python3 -B eval/round_review.py <本轮目录> <新结果.json>` 作为每轮收件检查。目录内保存 card.json、evidence/、blind/ 和发卷时冻结的 registry.json。registry 的 round 等于冻结卡轮次，previous 为历史参与者标识数组，card 和 pair 分别是 card.json 与 blind/private.json 的 SHA-256。每个 votes/{x,y,u,v} 目录分别存本人 first.md、receipt.json 和 vote.json，x、y 是作品评委，u、v 是能力评委，仲裁仅在需要时加入 votes/w。单独的 collect 可定位争议项。收件检查拒绝争议未决、换包、错位或重复上下文，仍需人工核实作品与评分依据，不会自动发布。

@@ -304,3 +304,7 @@ ensemble.space	9	intercept	位置与遮挡	关键动作可见，换位能追踪	
 ensemble.weight	13-17	intercept	侧面落脚与重心轨迹	脚底支撑和受力变化可辨	双脚漂浮或整体直腿平移	换方向或体重复核
 ensemble.response	19-27	intercept	命中和未命中对照	接触后才有退让	落空仍冲击退让	变更来向和时钟复核
 ensemble.joints	32-34	intercept	独立角色蒙版及仰头段成片	躯干与头颈无意外裂隙	中间帧断开或把独立道具误判为断肢	改变动作幅度后全段复扫
+ensemble.stride	38	crossing	脚底与髋轨迹	双向迈步及收步连贯	身份跳换或脚步交替丢失	变更速度和角色比例
+ensemble.planted	39	crossing	逐脚支撑区间	随台面运动时接触点稳定	在支撑段累积漂移	改平台位移仍能检出足滑
+ensemble.visibility	40	crossing	主体与手部蒙版	遮挡后能认出人物和道具	完全挡住拾取或未重现	换成非矩形前景复验
+ensemble.owner	41	crossing	手与物件的实际接触	共同持有后物件跟随收件者	提前换手或悬空	未提示归属时可正确复述

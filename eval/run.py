@@ -45,6 +45,7 @@ TRIALS = ("normal", "boundary", "holdout")
 FIRST_READ = {"shot.first", "direction.cause"}
 CREATIVE = {
     "intercept",
+    "crossing",
     "optic",
     "flight",
     "post",
@@ -88,7 +89,9 @@ SUITE = [
     "studio_checks.py",
     "optics_checks.py",
     "ensemble_checks.py",
+    "crossing_checks.py",
     "maturity.py",
+    "round_review.py",
     "mastering_smoke.py",
     "studio_checks.mjs",
     "planar_smoke.py",

@@ -6,7 +6,55 @@ from statistics import median
 from run import read, dump, digest, fingerprint, require, nonempty
 
 
-def freeze(items, evidence, producers):
+def receipt(round_id, actor, fork_turns, observation, seat):
+    """Seal independent first impressions before releasing the brief or technical records."""
+    require(
+        all(nonempty(s) and s == s.strip() for s in (round_id, actor, seat)),
+        "blank identity",
+    )
+    require(fork_turns == "none", "fresh context required")
+    require(
+        not observation.is_symlink()
+        and nonempty(observation.read_text(encoding="utf8")),
+        "empty first observation",
+    )
+    return {
+        "round": round_id,
+        "actor": actor,
+        "seat": seat,
+        "fork_turns": fork_turns,
+        "first": digest(observation),
+    }
+
+
+def verify_round(round_id, producers, previous, records, observations, seats):
+    """Seats in ballot order: two screen, two maturity, optional independent arbitration."""
+    require(
+        len(records) == len(observations) == len(seats) and len(seats) in (4, 5),
+        "incomplete round",
+    )
+    require(
+        producers
+        and isinstance(previous, list)
+        and all(nonempty(s) and s == s.strip() for s in producers + previous),
+        "invalid actor history",
+    )
+    seen = {s.casefold() for s in producers + previous}
+    require(len({s.casefold() for s in seats}) == len(seats), "duplicate ballot seat")
+    actors = []
+    for record, observation, seat in zip(records, observations, seats):
+        actor = record["actor"]
+        require(
+            record == receipt(round_id, actor, "none", observation, seat),
+            "stale or changed observation",
+        )
+        require(actor.casefold() not in seen, "ineligible or reused context")
+        actors.append(actor)
+        seen.add(actor.casefold())
+    return actors
+
+
+def freeze(items, evidence, producers, *, round_id=None):
     require(
         isinstance(items, dict)
         and items
@@ -36,12 +84,19 @@ def freeze(items, evidence, producers):
             files[p.relative_to(evidence).as_posix()] = digest(p)
     require(files, "empty evidence")
     public = dict(items=items, files=files)
+    if round_id is not None:
+        require(nonempty(round_id) and round_id == round_id.strip(), "invalid round ID")
+        public["round"] = round_id
     return dict(**public, producers=producers, digest=fingerprint(public))
 
 
 def combine(card, evidence, votes):
     require(
-        card == freeze(card["items"], evidence, card["producers"]), "packet changed"
+        card
+        == freeze(
+            card["items"], evidence, card["producers"], round_id=card.get("round")
+        ),
+        "packet changed",
     )
     require(
         len(votes) in (2, 3),
@@ -127,6 +182,7 @@ if __name__ == "__main__":
         p.add_argument("evidence", type=Path)
         p.add_argument("out", type=Path)
         if mode == "freeze":
+            p.add_argument("--round-id")
             p.add_argument("--producer", action="append", required=True)
         else:
             p.add_argument("votes", type=Path, nargs="+")
