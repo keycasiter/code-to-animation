@@ -296,3 +296,8 @@ optics.colour	10-11	optic	输入与母版	线性转换和灰阶回读一致	改�
 optics.speaker	12	optic	六声道文件	路由和降混均可复核	串道或丢失关键声源	目标声场试听
 optics.history	15	versions	版本记录	共享依赖和历史快照可复原	缺源仍通过	变更图后复核
 optics.conflict	16	versions	并发与回退记录	冲突被拒且回退保留历史	静默覆盖同版修改	不同提交者复验
+ensemble.order	4	intercept	剪影与行为	发起、介入、受影响者可辨	动作重叠看不清角色	缩小画幅仍可读
+ensemble.sweep	5	intercept	原始轨迹	接触时间与画面对齐	高速穿越或重复反应	改变速度和帧率复验
+ensemble.bounce	6	intercept	碰撞前后帧	反弹方向与表面一致	穿透后才转向	改法线和移动表面
+ensemble.acting	8	intercept	前后姿态	察觉、回弹和放松依次可辨	提前反应或无确认	改提示时刻可复用
+ensemble.space	9	intercept	位置与遮挡	关键动作可见，换位能追踪	无依据翻转或遮挡	加入遮挡物复核

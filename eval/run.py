@@ -28,6 +28,7 @@ FILES = {
             advanced="advanced",
             realtime="realtime",
             optics="optics",
+            ensemble="ensemble",
             craft="anti-slop",
             tech="production-techniques",
             shot="shot-design",
@@ -43,6 +44,7 @@ FILES = {
 TRIALS = ("normal", "boundary", "holdout")
 FIRST_READ = {"shot.first", "direction.cause"}
 CREATIVE = {
+    "intercept",
     "optic",
     "flight",
     "post",
@@ -85,6 +87,8 @@ SUITE = [
     "advanced_checks.py",
     "studio_checks.py",
     "optics_checks.py",
+    "ensemble_checks.py",
+    "maturity.py",
     "mastering_smoke.py",
     "studio_checks.mjs",
     "planar_smoke.py",
