@@ -19,7 +19,7 @@ description: "用代码制作视频和可交互动画。适用于把创意做成
 
 ## 需要实现细节时查阅
 
-- **先定位当前瓶颈。** 根据画面来源、状态如何变化和交付出口，从[制作技术参考](references/production-techniques.md)查对应能力。引擎回放、语音驱动、平面跟踪、OTIO 交换或匿名首看见[实机与后期](references/realtime.md)。涉及角色转面、表演、布料水面、分片、分层改光、实机溯源或配对反馈时，查[专项制作与证据](references/advanced.md)。多镜头预演、局部重渲、交接动作、分层和盲看复核见[多镜头制作与返修](references/workflow.md)。涉及跨镜表演、外部绑定、风场、分轨和多画幅时，读[角色、环境与多镜制作](references/production-guide.md)。
+- **先定位当前瓶颈。** 根据画面来源、状态如何变化和交付出口，从[制作技术参考](references/production-techniques.md)查对应能力。精密旋转件、镜片、编织、PQ 母版、5.1 环绕或资产版本回退见[精密产品与母版](references/optics.md)。引擎回放、语音驱动、平面跟踪、OTIO 交换或匿名首看见[实机与后期](references/realtime.md)。涉及角色转面、表演、布料水面、分片、分层改光、实机溯源或配对反馈时，查[专项制作与证据](references/advanced.md)。多镜头预演、局部重渲、交接动作、分层和盲看复核见[多镜头制作与返修](references/workflow.md)。涉及跨镜表演、外部绑定、风场、分轨和多画幅时，读[角色、环境与多镜制作](references/production-guide.md)。
 - **需要把项目接到渲染时钟或导出后端时**，按输入形态选[实现脚手架](references/implementation-patterns.md)，继承使用中的数据、渲染器与合成框架。缺少可运行的运动、布局、三维、音效或编码组件时，按需取用[制作组件与诊断](references/toolkit.md)。
 - **三维的轴、接合点、机位与遮挡**见[三维场景与镜头](references/spatial-motion.md)。产品特写、机械动作和接触声可按需调用[零件建模、构图、材质布光、回弹与分轨声效](references/spatial-motion.md#近景、机件与触感)。固定帧导出、可定位回放、历史依赖或多轨重放见[逐帧重绘、模拟与导出](references/frame-rendering.md)。
 

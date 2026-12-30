@@ -289,3 +289,10 @@ realtime.edit	12-13	post	交换文件	轨道、入点、空白回读一致	错�
 realtime.track	16-17	post	跟踪帧	贴附正确且丢失停用	漂移或穿帮	换视角和遮挡复核
 realtime.survey	20	field	首看页面	观看完成才答题并可离线导出	提前提示答案	换设备实测
 realtime.collect	21	field	收件结果	拒收串版及重复并标识样本来源	测试冒充真人	独立招募和复核
+optics.section	4-5	optic	截面和 STEP	重开后尺寸及体积吻合	绕序、单位或体积错误	接收端换尺寸复测
+optics.strip	6	optic	纹理与网格	接缝和两级误差可核验	破面或纹理跳变	运动远景复核
+optics.lens	7	optic	镜片对照	玻璃有厚度、反射与折射	表面相交或无透射	换光照与曲率后重检
+optics.colour	10-11	optic	输入与母版	线性转换和灰阶回读一致	改标签冒充高动态	校准设备实看
+optics.speaker	12	optic	六声道文件	路由和降混均可复核	串道或丢失关键声源	目标声场试听
+optics.history	15	versions	版本记录	共享依赖和历史快照可复原	缺源仍通过	变更图后复核
+optics.conflict	16	versions	并发与回退记录	冲突被拒且回退保留历史	静默覆盖同版修改	不同提交者复验

@@ -27,6 +27,7 @@ FILES = {
             workflow="workflow",
             advanced="advanced",
             realtime="realtime",
+            optics="optics",
             craft="anti-slop",
             tech="production-techniques",
             shot="shot-design",
@@ -42,6 +43,7 @@ FILES = {
 TRIALS = ("normal", "boundary", "holdout")
 FIRST_READ = {"shot.first", "direction.cause"}
 CREATIVE = {
+    "optic",
     "flight",
     "post",
     "advanced",
@@ -82,6 +84,8 @@ SUITE = [
     "workflow_checks.py",
     "advanced_checks.py",
     "studio_checks.py",
+    "optics_checks.py",
+    "mastering_smoke.py",
     "studio_checks.mjs",
     "planar_smoke.py",
     "exchange_smoke.py",

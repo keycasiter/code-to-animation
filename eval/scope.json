@@ -1,5 +1,5 @@
 {
-  "SKILL.md": "6f06b86aa28222dee2d396277b7c500579515e4beb22effdee984701f3e6b78e",
+  "SKILL.md": "24718df70d88780c4d1f2bef35eac30a100e443bda55b7fac3c420ce94d3dbe6",
   "agents/openai.yaml": "9b819b11bcc9e84251e9a87d8fae3420caeef608f40f314860b3eb7827c3c7b9",
   "assets/acting.py": "70223f0174f66214308ae4333907f4762351a7f21d2b07aeba52272ec2766eb8",
   "assets/blocking.py": "1585ab99ef6dd97a4cf63a1eb414a114afcffb643e8c82fda6c66a3584278db0",
@@ -12,7 +12,9 @@
   "assets/inventory.py": "0e55158c20a26b7b768655164e8eef02e49f6e7176c9f4b76ef24733507e1b34",
   "assets/kinetics.py": "1f9b9c574029add1295733a245101e6e2e226b87855d32f7bda3bf181ed8dd30",
   "assets/landscape.py": "a728f726bc330c2e9a3dd094500bcc3feed4e6886f523bddac27db68432a9459",
+  "assets/mastering.py": "fea1d40b0b759c91fcca2c5cab63609313b1ec9306fd6ac717ca318a5d301f01",
   "assets/meshcheck.py": "c600ea4e9d332acc15176cba5b2348772a4c2fb99335089403924badd0de041d",
+  "assets/optics.py": "268034d2bed3c2e337121adcc9d4d276e7ab9a6185e86a74b92947696d764642",
   "assets/performance.py": "43b07bf8769c23ac403d68e5e2148f70e81a8ee3e9dd51d9b41978871e665fd7",
   "assets/planar.py": "ecffc0b34ea05e2bae8af164d01aaff89c3216ca7f9ef9f4bc02d52aca9b9f12",
   "assets/plates.py": "4c65fe599b3d06fe7d2aa4540c20644d37f8d0a23c97bc8ee4ee10324b8df36c",
@@ -20,6 +22,7 @@
   "assets/reel.py": "38dafff63c2ad0505311ba38499784ca56c617ab3db17a7e79ca2694f4f58186",
   "assets/replay.mjs": "fd09d7989cf5872375b1a6c37a95e4cc550b4591b807a130c65be738da52c9e4",
   "assets/response.mjs": "a6364bca49ab47949c4b08f512b9f1bbc49de4c210adc481dce8b1a12e0d683c",
+  "assets/revisions.py": "e13a26dfdee5b56381df0615622ed0dc345d20b219313f1da6457d1af8e9268b",
   "assets/secondary.py": "60c89c5942de0fff28e0f79f99a523ed5760ace48d85ff4b9e71771d911f8fbc",
   "assets/shot.py": "fc8dfcb05c675141635dd2f8a1c7f8144be74985a76a2203758898fb5a9134c8",
   "assets/studio.py": "515e52a79655866cddd030d56d353f8c4eeeee8c86e33671fe7c784e9fea86b6",
@@ -30,6 +33,7 @@
   "references/finished-review.md": "eb028f49dda6cd95e83fb0e5f855a1823670cb73bc0bb53c3bf576a9d6614c3a",
   "references/frame-rendering.md": "773c33b56df9969cd55c6877caabd6362f9d89e946f0e18a5a7c18ac4fbb782f",
   "references/implementation-patterns.md": "fe8611feb29c284f4d6b1c7ea88d70d3e5e29cbd1db1deb296cd7fd85cd2b3a1",
+  "references/optics.md": "50334b23f3be095e09a21ffec1cd409346cbfe0cfef173c419968aa7751b216b",
   "references/production-guide.md": "c4202caa870122f69a755446f971ba1f2966d79f97b969230e6b81f4075b6e74",
   "references/production-techniques.md": "b027451b39426ce99408f9b6fb80faca765c8279b98d36842df4c18eb8b16e7c",
   "references/realtime.md": "5f5b36d2b60848185cb4030585c1f2d044dfc9295bbd97c41aa860441b22dea9",
@@ -46,6 +50,7 @@
   "scripts/openfilm_mcp.py": "22abfd7d148d13ac19dd3294480cc8e9cb1b84e5b517934752aae818f0d5d0f2",
   "scripts/relight.py": "d58abb284430531e02cfb747e7f0e71bdb34e0bffa02fa4a5cf8824c799711e7",
   "scripts/sequence.py": "7235954be0d562cecebdd532140816aa814d118b04e198d8a9852967031c18f8",
+  "scripts/step_ring.py": "99e1739796aa6f2b8a73a764cf96d0abcd954451367622fce92610deb8a0038e",
   "scripts/trace_review.py": "5e0f919fedae91ef1bc66ec1120d7536be9c128d616c80b9f28952ce2e7780ad",
   "scripts/verify_video.py": "a414586e6bb48688a2bc38d901db96bdc5570818f0528e79ca65c9ab5d74d961"
 }

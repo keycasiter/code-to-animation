@@ -193,3 +193,7 @@ advanced 分开核对转面、模拟、分片、实录溯源和分层合成。�
 studio 系列在原有环境中检验回放、声像、剪辑区间、平面边界和答卷。另用 OpenCV、OpenTimelineIO、实际引擎和离线短片做集成验证，记录安装版本、像素偏差、轨道回读与负例。原始控制输入、引擎输出、后期叠加和测试回执分开存档。真人观察和接收软件兼容性各需独立证据。
 
 有 OpenCV 与 NumPy 时执行 `python3 -B eval/planar_smoke.py 新输出目录`，48 帧每角误差须低于 2 像素，失效时拒绝合成。有 OpenTimelineIO 0.18.1 时执行 `python3 -B eval/exchange_smoke.py`，在接收侧只改一轨的源入点，解码核对另一轨和空白段，并拒绝素材超读。
+
+## 精密件和母版的附加实测
+
+optics 系列覆盖几何、色彩、声场、依赖和修订。用 NumPy、FFmpeg 和 libx265 执行 `python3 -B eval/mastering_smoke.py`，核对十位 PQ 灰阶与环绕路由。另用 OpenCascade 运行 scripts/step_ring.py，复查毫米尺寸、单实体和解析体积。记录目标显示和监听是否实际可用。未实测的设备不能据文件标签放行。
