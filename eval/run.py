@@ -106,6 +106,7 @@ SUITE = [
     "rubric.tsv",
     "protocol.md",
     "baseline.json",
+    "required.json",
 ]
 
 
@@ -366,10 +367,12 @@ def evaluate(root, cases, atoms):
     scope = read(HERE / "scope.json")
     drift = sorted(k for k in set(actual) | set(scope) if actual.get(k) != scope.get(k))
     tests = check(root)
-    frozen = read(HERE / "baseline.json")
-    removed = sorted(
-        (set(frozen["auto"]) - set(tests)) | (set(frozen["review_ids"]) - set(atoms))
-    )
+    removed = []
+    for name in ("baseline.json", "required.json"):
+        floor = read(HERE / name)
+        removed.extend(set(floor["auto"]) - set(tests))
+        removed.extend(set(floor["review_ids"]) - set(atoms))
+    removed = sorted(set(removed))
     counts = Counter(t["file"] for t in tests.values())
     human = Counter()
     mapped = defaultdict(set)
