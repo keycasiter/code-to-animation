@@ -308,3 +308,7 @@ ensemble.stride	38	crossing	脚底与髋轨迹	双向迈步及收步连贯	身�
 ensemble.planted	39	crossing	逐脚支撑区间	随台面运动时接触点稳定	在支撑段累积漂移	改平台位移仍能检出足滑
 ensemble.visibility	40	crossing	主体与手部蒙版	遮挡后能认出人物和道具	完全挡住拾取或未重现	换成非矩形前景复验
 ensemble.owner	41	crossing	手与物件的实际接触	共同持有后物件跟随收件者	提前换手或悬空	未提示归属时可正确复述
+crew.route	4-5	crew	分工与创建记录	授权后真实分工、独立上下文	虚构调用或多人覆盖同文件	单人任务不额外委派
+crew.pose	8-9	crew	同一镜头的连续帧	姿势、视线与物件接触一致	交接错位或表演遮挡	缩小画面仍可复述
+crew.integration	12-13	crew	合片前实际回执	按同一工程分工核验	陈旧文件仍被采用	改单一输入后拒收并重交
+crew.delivery	14	crew	成片与重建结果	整段解码并核验接缝	各自通过但合片跳变	换交付版本后重建一致
