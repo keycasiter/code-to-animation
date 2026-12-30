@@ -160,3 +160,34 @@ def sequence_checks(root, d, command, eq):
             ),
             True,
         )
+
+    # The same decoded pulse is 125 ms early relative to f9 and on time at f6.
+    single = d / "single.wav"
+    with wave.open(str(single), "wb") as w:
+        w.setparams((1, 2, 48000, 0, "NONE", ""))
+        w.writeframes(b"\0\0" * 12000 + b"\0\x40" * 20 + b"\0\0" * 35980)
+    cue = clip("single", [0] * 6 + [255] * 18, single)
+    for key, source, frame, window, error, offset in [
+        ("pass", cue, 6, 150, None, 0.0),
+        ("early", cue, 9, 150, "offset", -125.0),
+        ("late", cue, 3, 150, "offset", 125.0),
+        ("missing", cue, 18, 100, "missing", None),
+        ("ambiguous", path, 21, 75, "ambiguous", None),
+        ("extra", path, 6, 75, "unmatched", 0.0),
+    ]:
+        r = command(sys.executable, "-B", root / trace, "--video", source,
+                    "--events", str(frame), "--window-ms", str(window),
+                    "--max-offset-ms", "41.667")
+        result = json.loads(r.stdout) if r.stdout else {}
+        events = result.get("events", [{}])
+        check("gate." + key, trace, "188-197", "同步验收 " + key,
+              [r.returncode, result.get("status"), events[0].get("error"),
+               events[0].get("offset_ms"), bool(result.get("unmatched_s"))],
+              [int(bool(error)), "failed" if error else "passed",
+               None if error == "unmatched" else error, offset,
+               key in {"missing", "ambiguous", "extra"}])
+    for value in ("nan", "-1", "151"):
+        check("gate.invalid." + value, trace, "223-226", "拒绝无效同步容差 " + value,
+              rejects(trace, "--max-offset-ms requires", "--video", cue,
+                      "--events", "6", "--window-ms", "150", "--max-offset-ms", value),
+              True)

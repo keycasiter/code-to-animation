@@ -1,5 +1,5 @@
 {
-  "SKILL.md": "5232ed6d68d39fd34259d9cd1f6bbb580c476f961ed3ffea52ad31af6cd412f6",
+  "SKILL.md": "11def3fd7abeba633ad77cf2c0dd39773466a5c5a27d99e3c8a459df4141f1dc",
   "agents/openai.yaml": "9b819b11bcc9e84251e9a87d8fae3420caeef608f40f314860b3eb7827c3c7b9",
   "assets/frame-clock.mjs": "2887ea862084068e19bed24feb1d09e88a58376096558ea5fa12bc649e2d3361",
   "assets/kinetics.py": "1f9b9c574029add1295733a245101e6e2e226b87855d32f7bda3bf181ed8dd30",
@@ -11,13 +11,13 @@
   "references/creative-plan.md": "bf3591b49bb3088cf45bfbbf03c36b3bb9462407e5befdff66602c34a028d030",
   "references/finished-review.md": "eb028f49dda6cd95e83fb0e5f855a1823670cb73bc0bb53c3bf576a9d6614c3a",
   "references/frame-rendering.md": "773c33b56df9969cd55c6877caabd6362f9d89e946f0e18a5a7c18ac4fbb782f",
-  "references/implementation-patterns.md": "856cccabdf622d95c85f32ef0700c90ed6875efd6b15309df31c1d4cbc8ea32b",
+  "references/implementation-patterns.md": "fe8611feb29c284f4d6b1c7ea88d70d3e5e29cbd1db1deb296cd7fd85cd2b3a1",
   "references/production-techniques.md": "b027451b39426ce99408f9b6fb80faca765c8279b98d36842df4c18eb8b16e7c",
   "references/shot-design.md": "434f4f3a2901d68beffee497a3cff85644aadd07bda01b6442289759d960eb88",
   "references/spatial-motion.md": "1317cb49688cbe51ef48ab0e690ef6d8894c3dcd9ea9465ef82dedc05b259f9f",
-  "references/toolkit.md": "05f18acf528d76ca76b70b9b713cda65bcaa196441057ce73b434b388a36aa8e",
+  "references/toolkit.md": "c93b0341279190f05e204bd6c2432eda36095075a963104764af89b612e1077d",
   "scripts/motion_review.py": "5ae179793f1e74633dfe8352cbbf1040767d77e751ea37d98bb6df8fa398f009",
-  "scripts/openfilm_mcp.py": "af06f6b3707caccddfd0d43a952201bd1206d7f8f3c8bd40ad20162c2a91b729",
-  "scripts/trace_review.py": "8b76ddb8377124176c7c65b4bc40790f4dd38a9315a35405f8e7c4ceaa98ddef",
+  "scripts/openfilm_mcp.py": "22abfd7d148d13ac19dd3294480cc8e9cb1b84e5b517934752aae818f0d5d0f2",
+  "scripts/trace_review.py": "5e0f919fedae91ef1bc66ec1120d7536be9c128d616c80b9f28952ce2e7780ad",
   "scripts/verify_video.py": "a414586e6bb48688a2bc38d901db96bdc5570818f0528e79ca65c9ab5d74d961"
 }

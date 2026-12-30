@@ -149,7 +149,7 @@ def check(root):
         with tempfile.TemporaryDirectory() as folder:
             work = Path(folder)
             _, params = module.launch(work, "open", {})
-            eq("openfilm.root", bridge, "18-30", "锁定绝对工程目录",
+            eq("openfilm.root", bridge, "20-32", "锁定绝对工程目录",
                params, {"project": str(work.resolve())})
             for key, tool, data in [
                 ("missing", "film_render", {}),
@@ -162,13 +162,17 @@ def check(root):
                     refused = True
                 else:
                     refused = False
-                eq("openfilm." + key, bridge, "18-30", "在启动前拒绝 " + key, refused, True)
+                eq("openfilm." + key, bridge, "20-32", "在启动前拒绝 " + key, refused, True)
+        sanitize = getattr(module, "redact", None)
+        eq("openfilm.redact", bridge, "45-46", "保留诊断并遮盖访问参数",
+           sanitize("failed ?key=test&to=here&KEY=end") if sanitize else "missing",
+           "failed ?key=[redacted]&to=here&KEY=[redacted]")
         cfg = dict(enabled=True, transport={"type": "stdio"},
                    enabled_tools=["film_look", "film_render"], disabled_tools=["film_render"])
-        eq("openfilm.permissions", bridge, "33-40", "保留工具限制",
+        eq("openfilm.permissions", bridge, "35-42", "保留工具限制",
            sorted(module.allowed(cfg)), ["film_look"])
     else:
-        eq("openfilm.root", bridge, "18-30", "锁定绝对工程目录", "missing", "available")
+        eq("openfilm.root", bridge, "20-32", "锁定绝对工程目录", "missing", "available")
     node = command("node", HERE / "clock.mjs", root / CLOCK)
     if node.returncode:
         raise RuntimeError(node.stderr.decode())

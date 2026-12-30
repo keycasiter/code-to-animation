@@ -83,4 +83,5 @@ python3.12 scripts/openfilm_mcp.py "$PROJECT" film_render '{"target":["4-5"],"fp
 按顺序检查结果。格式检查只验证结构。看实际预览与乱序重绘，解码并原速复查代表段。确认源裁切、透明边缘、动作和有效起音一致后再扩展。失败先修原时点。只交工程或预览时按约定止步。
 
 - 要 MP4 时，`film_render` 传目标 `fps`，去掉试片范围。以工具实际返回的文件为准，对成片调用 `film_look` 的 `full: true`，自定义输出另用 `target` 数组指向该文件。再按主流程用 [verify_video.py](../scripts/verify_video.py) 校验规格和解码，实播复查。技术扫描不能证明节奏或观众理解。
+- 有明确同步点时，先从解码画面确定实际接触帧。在 24 fps、允许一帧偏差、画面第 27 帧接触的独立音效短片上，运行 `python3 scripts/trace_review.py --video clip.mp4 --events 27 --window-ms 200 --max-offset-ms 41.667`。按实际帧号、帧率和约定容差换算参数。失败时暂停交付，修正后重导复验。总混音先用同一时基的独立音效轨核对，再回成片复听。
 - 要可编辑工程时，保留时间线、镜头页、共享代码、字体和所需媒体，在独立目录检查资源和重建入口。要求剪映草稿时先核对当前 `film_export` 支持 `{"kind":"nle","format":"jianying"}`。代码页通常转成视频，在接收端核对可编辑性、切点和音轨，保留原工程。

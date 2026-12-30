@@ -1,12 +1,14 @@
 """Call a local OpenFilm tool via Codex's configured stdio server when no host tool is exposed."""
 import argparse
 import asyncio
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+from threading import Thread
 
 LOCAL = {
     "open", "skill", "list_files", "read_file", "write_file", "edit_file",
@@ -40,6 +42,30 @@ def allowed(config):
     return tools.difference(config.get("disabled_tools") or [])
 
 
+def redact(text):
+    return re.sub(r"([?&]key=)[^&\s]+", r"\1[redacted]", text, flags=re.IGNORECASE)
+
+
+@contextmanager
+def filtered_stderr():
+    """The SDK passes a file descriptor to its subprocess. Drain it during rendering."""
+    read_fd, write_fd = os.pipe()
+
+    def forward():
+        with os.fdopen(read_fd, encoding="utf-8", errors="replace") as source:
+            for line in source:
+                print(redact(line), file=sys.stderr, end="", flush=True)
+
+    thread = Thread(target=forward, daemon=True)
+    thread.start()
+    try:
+        with os.fdopen(write_fd, "w", encoding="utf-8") as sink:
+            yield sink
+    finally:
+        # A detached Studio process may still hold a copy of the descriptor.
+        thread.join(timeout=1)
+
+
 async def invoke(session, tools, name, args):
     while True:
         if name not in tools:
@@ -47,7 +73,7 @@ async def invoke(session, tools, name, args):
         result = await session.call_tool(name, args)
         # OpenFilm also returns the preview's local path in the text block.
         text = "\n".join(x.text for x in result.content if x.type == "text")
-        print(re.sub(r"([?&]key=)[^&\s]+", r"\1[redacted]", text), flush=True)
+        print(redact(text), flush=True)
         if result.isError or (name == "wait" and text.startswith("Nothing is still going")):
             raise RuntimeError(f"{name} failed")
         if not text.startswith("Still going:"):
@@ -61,9 +87,10 @@ async def run(project, name, args):
         from mcp.client.stdio import stdio_client
     except ImportError as exc:
         raise RuntimeError("Use a Python environment with the MCP SDK (mcp 1.x)") from exc
-    config = json.loads(subprocess.check_output(
-        ["codex", "mcp", "get", "openfilm", "--json"], timeout=15
-    ))
+    with filtered_stderr() as log:
+        config = json.loads(subprocess.check_output(
+            ["codex", "mcp", "get", "openfilm", "--json"], timeout=15, stderr=log
+        ))
     tools = allowed(config)
     if name not in tools:
         raise ValueError(f"Disabled OpenFilm tool: {name}")
@@ -73,13 +100,14 @@ async def run(project, name, args):
     env["OPENFILM_NO_BROWSER"] = "1"
     server = StdioServerParameters(command=t["command"], args=t.get("args") or [],
                                    env=env, cwd=project)
-    async with stdio_client(server) as (reader, writer), ClientSession(reader, writer) as s:
-        info = (await s.initialize()).serverInfo
-        if info.name != "openfilm":
-            raise RuntimeError("Unexpected MCP server")
-        offered = {tool.name for tool in (await s.list_tools()).tools}
-        print(f"OpenFilm MCP {info.version} · {name} · {project}", file=sys.stderr)
-        await invoke(s, tools & offered, name, args)
+    with filtered_stderr() as log:
+        async with stdio_client(server, errlog=log) as streams, ClientSession(*streams) as s:
+            info = (await s.initialize()).serverInfo
+            if info.name != "openfilm":
+                raise RuntimeError("Unexpected MCP server")
+            offered = {tool.name for tool in (await s.list_tools()).tools}
+            print(redact(f"OpenFilm MCP {info.version} · {name} · {project}"), file=sys.stderr)
+            await invoke(s, tools & offered, name, args)
 
 
 def main():
@@ -95,7 +123,7 @@ def main():
     except Exception as exc:
         while getattr(exc, "exceptions", None):
             exc = exc.exceptions[0]
-        parser.exit(1, f"OpenFilm MCP: {exc}\n")
+        parser.exit(1, f"OpenFilm MCP: {redact(str(exc))}\n")
 
 
 if __name__ == "__main__":

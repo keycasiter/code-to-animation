@@ -43,3 +43,25 @@ class OpenFilmClient(unittest.IsolatedAsyncioTestCase):
         for enabled, transport in ((False, "stdio"), (True, "http")):
             with self.assertRaises(ValueError):
                 bridge.allowed(dict(enabled=enabled, transport={"type": transport}))
+
+    def test_child_diagnostics_redacted_across_writes(self):
+        import subprocess
+
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            with bridge.filtered_stderr() as stream:
+                subprocess.run([
+                    sys.executable, "-c",
+                    "import os; os.write(2, b'warning /open?ke'); "
+                    "os.write(2, b'y=secret&to=here\\nlast&KEY=tail')",
+                ], stderr=stream, check=True)
+        self.assertEqual(err.getvalue(), "warning /open?key=[redacted]&to=here\nlast&KEY=[redacted]")
+
+    def test_error_message_redacted(self):
+        from unittest.mock import patch
+
+        with patch.object(sys, "argv", ["bridge", ".", "open"]), \
+             patch.object(bridge, "launch", side_effect=ValueError("bad /open?key=secret")), \
+             contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            bridge.main()
+        self.assertIn("bad /open?key=[redacted]", err.getvalue())
+        self.assertNotIn("secret", err.getvalue())

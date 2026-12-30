@@ -185,6 +185,18 @@ def transient(path, frame, level):
     return result
 
 
+def check_sync(result, limit):
+    """Require exactly one isolated onset per declared contact and no extra bursts."""
+    result["max_offset_ms"] = limit
+    for row in result["events"]:
+        if row["onset_s"] is None:
+            row["error"] = "ambiguous" if row["candidates_s"] else "missing"
+        elif abs(row["offset_ms"]) > limit:
+            row["error"] = "offset"
+    failed = result["unmatched_s"] or any("error" in row for row in result["events"])
+    result["status"] = "failed" if failed else "passed"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace", type=Path)
@@ -201,9 +213,17 @@ def main():
         "--gap-ms", type=float, default=30, help="quiet gap between bursts"
     )
     parser.add_argument("--level", type=float, default=0.12)
+    parser.add_argument(
+        "--max-offset-ms", type=float,
+        help="require one onset per event within this tolerance and no extra onsets",
+    )
     args = parser.parse_args()
     if args.events and args.window_ms is None:
         parser.error("--events requires --window-ms")
+    if args.max_offset_ms is not None and not (
+        args.events and isfinite(args.max_offset_ms) and 0 <= args.max_offset_ms <= args.window_ms
+    ):
+        parser.error("--max-offset-ms requires --events and a tolerance from 0 to --window-ms")
     if not args.events and (args.window_ms is not None or args.gap_ms != 30):
         parser.error("window and gap require --events")
     if (args.video is None) != (args.frame is None and args.events is None) or not (
@@ -221,9 +241,12 @@ def main():
                     args.video, args.events, args.level, args.window_ms, args.gap_ms
                 )
             )
+            if args.max_offset_ms is not None:
+                check_sync(result, args.max_offset_ms)
         elif args.video:
             result["transient"] = transient(args.video, args.frame, args.level)
         print(json.dumps(result, allow_nan=False))
+        return int(result["status"] == "failed")
     except (
         ValueError,
         TypeError,
@@ -237,4 +260,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
