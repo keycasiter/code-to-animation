@@ -79,6 +79,7 @@ SUITE = [
     "workflow_checks.py",
     "advanced_checks.py",
     "mesh_smoke.py",
+    "flex_smoke.py",
     "dynamics_smoke.py",
     "studio_smoke.py",
     "cast_smoke.py",

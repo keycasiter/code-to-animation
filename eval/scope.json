@@ -1,7 +1,7 @@
 {
   "SKILL.md": "fc450ebda99eec831b117b1e65e5b2b7cb9adcb3c9138fa31290c3968d4da5b4",
   "agents/openai.yaml": "9b819b11bcc9e84251e9a87d8fae3420caeef608f40f314860b3eb7827c3c7b9",
-  "assets/acting.py": "af520f3aa2a34cfbd09b50a977d20b14b93134df775438e317201fc6a1a1ae80",
+  "assets/acting.py": "70223f0174f66214308ae4333907f4762351a7f21d2b07aeba52272ec2766eb8",
   "assets/blocking.py": "1585ab99ef6dd97a4cf63a1eb414a114afcffb643e8c82fda6c66a3584278db0",
   "assets/direction.py": "b16fca52746c191564c83d7a57df8f90fbd0e2703659880f79e41a4b7920b8f5",
   "assets/dynamics.py": "fe52a07f2658c59b82a7ed147eb49c3ffe6789452ad58d91c899a4d073c3aaf5",
@@ -21,7 +21,7 @@
   "assets/shot.py": "fc8dfcb05c675141635dd2f8a1c7f8144be74985a76a2203758898fb5a9134c8",
   "assets/studio.py": "515e52a79655866cddd030d56d353f8c4eeeee8c86e33671fe7c784e9fea86b6",
   "assets/visual_checks.py": "af9abdf63fd4c76e9ff87336d98434fa661dab6055d78ad3b3e0d1585dc764f8",
-  "references/advanced.md": "bc079ab1a65ca59308a7c67d5c442334c77982c6a82927bc897e2b6eeb741269",
+  "references/advanced.md": "1d6a0ee862f11265eba03bc05bc53585a601bb14903ea36f08936060537b587c",
   "references/anti-slop.md": "4b6c30458f00496c420673e6b17338ab62c2d350a37ee020855e2e7d0aaa0fab",
   "references/creative-plan.md": "bf3591b49bb3088cf45bfbbf03c36b3bb9462407e5befdff66602c34a028d030",
   "references/finished-review.md": "eb028f49dda6cd95e83fb0e5f855a1823670cb73bc0bb53c3bf576a9d6614c3a",

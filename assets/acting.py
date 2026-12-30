@@ -126,3 +126,65 @@ def skin(name, color, *, scatter=0.22, scale=0.0015):
         if n.type == "BUMP":
             n.inputs["Distance"].default_value = scale * 0.08
     return mat
+
+
+def belly(start, end, volume, *, pole=(0, 1, 0), segments=32, sides=20):
+    """Closed spindle between attachments. Preserve discrete volume, no tissue solver."""
+    from math import cos, sin, tau, sqrt, pi
+
+    if (
+        any(len(v) != 3 or not all(map(isfinite, v)) for v in (start, end, pole))
+        or not isfinite(volume)
+        or volume <= 0
+        or any(type(i) is not int or i < 4 for i in (segments, sides))
+    ):
+        raise ValueError(
+            "finite attachments, positive volume and valid tessellation required"
+        )
+
+    def unit(v):
+        n = dist(v, (0, 0, 0))
+        if n < 1e-9:
+            raise ValueError("coincident attachments or parallel pole")
+        return tuple(x / n for x in v)
+
+    def cross(a, b):
+        x, y, z = a
+        r, s, t = b
+        return y * t - z * s, z * r - x * t, x * s - y * r
+
+    length = dist(start, end)
+    axis = unit(tuple(y - x for x, y in zip(start, end)))
+    u = unit(cross(axis, pole))
+    v = cross(axis, u)
+    profile = [sin(pi * j / segments) ** 0.78 for j in range(segments + 1)]
+    profile[-1] = 0.0
+    # Sum the polygonal frusta of a unit-radius profile.
+    k = sides * sin(tau / sides) * length / (6 * segments)
+    scale = sqrt(
+        volume / (k * sum(a * a + a * b + b * b for a, b in zip(profile, profile[1:])))
+    )
+    points = [tuple(start)]
+    for j in range(1, segments):
+        for i in range(sides):
+            t = tau * i / sides
+            points.append(
+                tuple(
+                    start[q]
+                    + axis[q] * length * j / segments
+                    + scale * profile[j] * (cos(t) * u[q] + sin(t) * v[q])
+                    for q in range(3)
+                )
+            )
+    last = len(points)
+    points.append(tuple(end))
+    faces = []
+    for i in range(sides):
+        a, b = 1 + i, 1 + (i + 1) % sides
+        faces.append((0, b, a))
+        for j in range(segments - 2):
+            faces.extend([(a, b, a + sides), (b, b + sides, a + sides)])
+            a += sides
+            b += sides
+        faces.append((a, b, last))
+    return points, faces

@@ -185,3 +185,5 @@ handoff 按独立制作顺序先看无提示短片，再核对实际接触区间
 advanced 分开核对转面、模拟、分片、实录溯源和分层合成。子题应提供对应输入，完整配对需要覆盖全部评分项。自动测试用构造数据验证分支，真实受众、异机环境、音频与实机来源的结论必须有对应真实材料。不能根据自由回答自动推断偏好。
 
 独立工厂场景可运行 `blender -b --factory-startup --python-exit-code 1 --python eval/mesh_smoke.py`。按相同贴图尺寸比较物件放大和细分前后的面数、边界和 UV 密度。常规单元测试包含真实 CFR 剪辑、变更原文件、操作与画面被切断三种输入。
+
+运行 `blender -b --factory-startup --python-exit-code 1 --python eval/flex_smoke.py -- "$work/flex"` 检查等体积代理。由 BMesh 独立计算体积与边邻接，回访同角度须一致。三视图只展示局部构形，未验证人体解剖、皮下滑动与碰撞。

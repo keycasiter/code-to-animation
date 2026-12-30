@@ -6,7 +6,7 @@
 
 ## 角色、原画与声音
 [acting.py](../assets/acting.py) 的 inbetween(start,end,u,offset=None) 连接两张原创关键姿态的同点数闭合轮廓。按语义顶点绘制，不重复首点。自动选择近邻起点，已知对应点可设 offset=0。转面时把远侧五官、发梢、遮挡拆层并另画过渡姿势。出现自交时增加关键姿态，禁止直接拉伸整张图。
-retarget(joints,bones,root) 把同世界坐标轴下的三维关节方向按目标骨长迁移。bones 按父到子排列，每行 (父名,子名,长度)。输出位置还需由目标绑定恢复局部旋转、关节限位与扭转，支撑段用 performance.ik 锁定。试拍转身、触碰、受力、松手，回读实际网格。skin(name,linear_rgb) 用 Blender 的次表面散射和细小凹凸做米制试光。眼球湿润层、衣物、毛发需独立资产与逆光检查。用 [meshcheck.py](../assets/meshcheck.py) 的 evaluated(obj,1024) 对比绑定前后实际三角面、反面、边界与 UV。密度按正方形贴图和场景单位估计，不判断 UV 重叠或艺术效果。
+retarget(joints,bones,root) 把同世界坐标轴下的三维关节方向按目标骨长迁移。bones 按父到子排列，每行 (父名,子名,长度)。输出位置还需由目标绑定恢复局部旋转、关节限位与扭转，支撑段用 performance.ik 锁定。belly(start,end,volume,pole=(0,1,0)) 为附着点生成等体积梭形三角网格，返回顶点和面。pole 是固定参考方向，须始终与长轴不平行。先检查附着、体积和骨骼相交，人体近景另需解剖与皮肤滑动验证。试拍转身、触碰、受力、松手，回读实际网格。skin(name,linear_rgb) 用 Blender 的次表面散射和细小凹凸做米制试光。眼球湿润层、衣物、毛发需独立资产与逆光检查。用 [meshcheck.py](../assets/meshcheck.py) 的 evaluated(obj,1024) 对比绑定前后实际三角面、反面、边界与 UV。密度按正方形贴图和场景单位估计，不判断 UV 重叠或艺术效果。
 mouth(cues,t,fade) 由已对齐的 (开始,结束,口型名) 区间给出形态键权重。时间单位统一。每帧清零旧键，未分配权重为中性。先对齐最终获准录音的闭唇和停顿，补眼神及身体反应。direction.duck(count,windows,attack,release,floor) 用线性幅度按语音窗避让背景，指定前后渐变长度与最低增益，再检查实际响度、削波和对白清晰度。配乐按主技能的音乐流程执行。
 
 ## 环境与模拟

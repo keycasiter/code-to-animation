@@ -367,3 +367,36 @@ def advanced_checks(root, eq):
         "非法贴图边长",
         lambda: m.audit(tri, faces, [[(0, 0), (1, 0), (0, 1)]], 0),
     )
+    m = module("assets/acting.py")
+
+    def muscle(length):
+        return m.belly((1, 2, 3), (1, 2, 3 + length), 0.002, segments=30, sides=24)
+
+    test(
+        "origin",
+        "belly",
+        "首尾附着点不漂移",
+        lambda: muscle(0.3)[0][0] == (1, 2, 3) and muscle(0.3)[0][-1] == (1, 2, 3.3),
+    )
+    test(
+        "shorten",
+        "belly",
+        "收缩后横截面增大",
+        lambda: max(p[0] for p in muscle(0.27)[0]) > max(p[0] for p in muscle(0.34)[0]),
+    )
+    test(
+        "closed",
+        "belly",
+        "封闭曲面各边恰有两个面",
+        lambda: all(k == 2 for k in edge_counts(muscle(0.3)[1]).values()),
+    )
+    reject("volume", "belly", "体积必须为正", lambda: m.belly((0, 0, 0), (1, 0, 0), 0))
+    reject("tendon", "belly", "附着点不能重合", lambda: muscle(0))
+
+
+def edge_counts(faces):
+    from collections import Counter
+
+    return Counter(
+        tuple(sorted((a, b))) for tri in faces for a, b in zip(tri, tri[1:] + tri[:1])
+    )
