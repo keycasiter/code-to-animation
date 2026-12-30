@@ -269,3 +269,14 @@ workflow.art	31	handoff	材质和光照角度对照	材质在动作中可辨认	
 workflow.render	32	handoff	资源预算与实际输出	输出与交付所需层匹配	用预算值冒充完成	故障恢复和局部重建有成本记录
 workflow.fault	36-37	handoff	正常对照与故障时点	能定位故障并核对原片	把有意停顿一律视为缺陷	在保留故障上给出误报漏报
 workflow.review	41-42	handoff	审片材料与记录	首读观察与盲评偏好分开记录	缺反馈却报告认可	更换媒体能发现过期记录
+advanced.direction	4	advanced	镜号和轴线	行动结果可追踪	无理由跳轴且认错人	反打与交叉后方向仍清楚
+advanced.study	5	advanced	观测和评分	分开首次观察与配对结果	虚报观众结论	换题且保留失败
+advanced.cel	8	advanced	连续原画和中间帧	对应锚点不翻折	轮廓自交或整图拉伸	遮挡消失后体积不漂移
+advanced.body	9	advanced	关节和表面	换骨长后姿态与轮廓成立	关节拉断或穿帮	逆光下动作也成立
+advanced.voice	10	advanced	嘴部与声轨	口型符合指定节拍	错口型或对白被盖住	换时长后仍能定位
+advanced.world	13	advanced	场景边缘	移动视点时实例稳定	回访重复跳变	长距离无接缝
+advanced.waves	14	advanced	波面与事件	时空步长与激励正确	边界或数值发散	改尺度后波速符合设定
+advanced.cloth	15	advanced	约束轨迹	锚点固定且布片响应风力	穿透或明显拉长	改帧率后结果接近
+advanced.farm	18-19	advanced	任务和回执	收回完整帧序列	混入旧片或重复帧	中断后独立节点复建
+advanced.source	22-23	advanced	实录与事件	保留镜头对应原件	删掉关键事件或换构建	复杂重排仍可追溯
+advanced.light	26-27	advanced	浮点文件和对照图	指定分量正确调整	错误通道或误用显示空间	接收端回读和连续序列复核
