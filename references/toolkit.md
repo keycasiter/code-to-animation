@@ -51,7 +51,7 @@ movie("probe.mp4", (640, 360), 24, 48, draw)
 
 - draw 收到零基帧和精确分数秒，返回尺寸一致的 RGB 图。分数帧率传字符串。movie 使用独立临时文件，成功后在支持硬链接的目标卷发布，已有文件拒绝覆盖。用 [规格校验](frame-rendering.md#验收实际文件) 复核解码结果。
 - label(draw, text, font, candidates, safe, occupied, fill) 用实际字体包围盒尝试候选位置，变化的数字可用 TrueType 字体配合 anchor="mm" 保持中心，成功返回并登记带留白的矩形。先放主体和优先级最高的标签。无位置返回 None，应重新排版。跨帧优先保留上一位置，避免左右跳动。用 composite(base, layer, mask) 在同尺寸 RGBA 层上合成，灰度遮罩乘原透明度，按输入字节色彩空间混合。
-- 有独立接触声需求时，impacts(path, samples, events) 按 (采样点, 增益, 衰减秒, 种子) 生成 48 kHz 短噪声。事件从实际接触读取。重叠削顶会报错，尾部按 samples 截止。movie 的 wav 参数可接等长 PCM WAV，误差至多一个采样点。无声省略此参数。
+- 有独立接触声需求时，impacts(path, samples, events, rate=48000) 按 (采样点, 增益, 衰减秒, 种子) 生成短噪声。按工程采样率传 rate，默认 48 kHz。事件从实际接触读取。重叠削顶会报错，尾部按 samples 截止。movie 的 wav 参数可接等长 PCM WAV，误差至多一个采样点。无声省略此参数。
 
 ## 诊断与返修
 

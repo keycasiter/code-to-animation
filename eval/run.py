@@ -23,6 +23,7 @@ FILES = {
         k: f"references/{v}.md"
         for k, v in dict(
             kit="toolkit",
+            cast="production-guide",
             craft="anti-slop",
             tech="production-techniques",
             shot="shot-design",
@@ -38,6 +39,7 @@ FILES = {
 TRIALS = ("normal", "boundary", "holdout")
 FIRST_READ = {"shot.first", "direction.cause"}
 CREATIVE = {
+    "performance",
     "mechanism",
     "style",
     "direction",
@@ -69,7 +71,9 @@ SUITE = [
     "response_checks.mjs",
     "toolkit_checks.py",
     "perception_checks.py",
+    "production_checks.py",
     "studio_smoke.py",
+    "cast_smoke.py",
     "fixtures.py",
     "cases.tsv",
     "rubric.tsv",

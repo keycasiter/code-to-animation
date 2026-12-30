@@ -16,6 +16,7 @@ from fixtures import build, encode, signal
 from motion_checks import motion_checks
 from toolkit_checks import toolkit_checks
 from perception_checks import perception_checks
+from production_checks import production_checks
 from sequence_checks import sequence_checks
 
 HERE = Path(__file__).resolve().parent
@@ -428,4 +429,5 @@ def check(root):
         toolkit_checks(root, d, command, eq)
         sequence_checks(root, d, command, eq)
         perception_checks(root, d, eq)
+        production_checks(root, eq)
     return results
