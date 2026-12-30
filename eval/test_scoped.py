@@ -10,6 +10,29 @@ import run
 
 
 class StyleCoverage(unittest.TestCase):
+    def test_brief_and_revision_trials(self):
+        with TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "pair"
+            cli = ["run.py", "prepare", "--base", str(run.HERE.parent), "--out", str(dest)]
+            with patch("sys.argv", cli), redirect_stdout(io.StringIO()):
+                self.assertEqual(run.main(), 0)
+            briefs = run.read(dest / "briefs.json")
+            required = {
+                "brief": {"core.brief", "shot.choice", "shot.preview"},
+                "directed": {"shot.fidelity", "shot.prompt", "shot.revise"},
+            }
+            cases, _, _ = run.catalog()
+            for key in required:
+                self.assertIn(key, briefs.keys())
+                self.assertNotIn(cases[key][1], briefs[key])
+            for side in ("base", "candidate"):
+                runs = run.read(dest / (side + ".json"))["runs"]
+                for key, ids in required.items():
+                    for trial in run.TRIALS:
+                        for review in runs[f"{key}.{trial}"]["reviews"]:
+                            self.assertTrue(ids <= review["scores"].keys())
+                            self.assertNotIn("preference", review)
+
     def test_prepare_style_pairs(self):
         with TemporaryDirectory() as tmp:
             dest = Path(tmp) / "pair"
