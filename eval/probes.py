@@ -23,7 +23,6 @@ from studio_checks import studio_checks
 from optics_checks import optics_checks
 from ensemble_checks import ensemble_checks
 from crossing_checks import crossing_checks
-from crew_checks import crew_checks
 from sequence_checks import sequence_checks
 
 HERE = Path(__file__).resolve().parent
@@ -443,5 +442,4 @@ def check(root):
         optics_checks(root, eq)
         ensemble_checks(root, eq)
         crossing_checks(root, eq)
-        crew_checks(root, eq)
     return results

@@ -29,7 +29,6 @@ FILES = {
             realtime="realtime",
             optics="optics",
             ensemble="ensemble",
-            crew="crew",
             craft="anti-slop",
             tech="production-techniques",
             shot="shot-design",
@@ -47,7 +46,6 @@ FIRST_READ = {"shot.first", "direction.cause"}
 CREATIVE = {
     "intercept",
     "crossing",
-    "crew",
     "optic",
     "flight",
     "post",
@@ -92,7 +90,6 @@ SUITE = [
     "optics_checks.py",
     "ensemble_checks.py",
     "crossing_checks.py",
-    "crew_checks.py",
     "maturity.py",
     "round_review.py",
     "mastering_smoke.py",
